@@ -1,14 +1,14 @@
 {
-  "versionCode": 81,
-  "versionName": "1.6.9",
-  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.9/FNTV_1.6.9.apk",
-  "changelog": "1.修复「选择线路」不出现：扩展的源子项类型是 TV 而不是 Directory\n2.选中线路后才加载该线路的季/集，未选时不显示集列表\n3.线路按钮只显示源名（取「源名｜剧名」竖线前部分）",
+  "versionCode": 82,
+  "versionName": "1.7.0",
+  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.0/FNTV_1.7.0.apk",
+  "changelog": "1.搜索框新增「最近搜索」：保留最近 10 条，点一下直接搜，可一键清空\n2.修复搜索弹窗「搜索」按钮白天模式白底深字看不清（改白字）\n3.线路选择确认可用：点源后进入该源的季/集",
   "forceUpdate": false,
   "apkUrls": [
-    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.9/FNTV_1.6.9.apk",
-    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.9/FNTV_1.6.9.apk",
-    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.9/FNTV_1.6.9.apk",
-    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.9/FNTV_1.6.9.apk"
+    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.0/FNTV_1.7.0.apk",
+    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.0/FNTV_1.7.0.apk",
+    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.0/FNTV_1.7.0.apk",
+    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.0/FNTV_1.7.0.apk"
   ],
-  "sha256": "0415a140b35e40bedc95f09ff5b76ef32d05869cdcf9fc90b86b84f79449b031"
+  "sha256": "f8807367006478d84d5adae4f8703972026a7e1abfa01e4328ab4b8f226274fe"
 }

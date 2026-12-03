@@ -893,6 +893,35 @@ public class HomeActivity extends AppCompatActivity {
     // ==================== 横向滚动卡片 ====================
 
 
+    private static final String PREF_SEARCH_HISTORY = "search_history";
+    private static final int SEARCH_HISTORY_MAX = 10;
+
+    /** 最近搜索（最近的在最前） */
+    private java.util.List<String> getSearchHistory() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        String raw = prefs.getString(PREF_SEARCH_HISTORY, "");
+        if (raw == null || raw.isEmpty()) return out;
+        for (String one : raw.split("\n")) {
+            if (one != null && !one.trim().isEmpty()) out.add(one.trim());
+        }
+        return out;
+    }
+
+    private void addSearchHistory(String keyword) {
+        if (keyword == null) return;
+        String kw = keyword.trim();
+        if (kw.isEmpty()) return;
+        java.util.List<String> list = getSearchHistory();
+        list.remove(kw);
+        list.add(0, kw);
+        while (list.size() > SEARCH_HISTORY_MAX) list.remove(list.size() - 1);
+        prefs.edit().putString(PREF_SEARCH_HISTORY, android.text.TextUtils.join("\n", list)).apply();
+    }
+
+    private void clearSearchHistory() {
+        prefs.edit().remove(PREF_SEARCH_HISTORY).apply();
+    }
+
     /** 设置里的输入框统一样式：文字/提示色跟随主题，避免白天看不清 */
     private android.widget.EditText makeThemeInput(String text, int inputType) {
         android.widget.EditText input = new android.widget.EditText(this);
@@ -2452,6 +2481,46 @@ public class HomeActivity extends AppCompatActivity {
             }
             return false;
         });
+        final android.widget.LinearLayout historyBox = v.findViewById(R.id.historyBox);
+        final android.widget.LinearLayout historyRow = v.findViewById(R.id.historyRow);
+        if (historyBox != null && historyRow != null) {
+            java.util.List<String> hist = getSearchHistory();
+            if (hist.isEmpty()) {
+                historyBox.setVisibility(android.view.View.GONE);
+            } else {
+                historyBox.setVisibility(android.view.View.VISIBLE);
+                for (final String kw : hist) {
+                    TextView chip = new TextView(this);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, dpToPx(34));
+                    lp.setMargins(0, 0, dpToPx(8), 0);
+                    chip.setLayoutParams(lp);
+                    chip.setText(kw);
+                    chip.setTextSize(13);
+                    chip.setGravity(Gravity.CENTER);
+                    chip.setPadding(dpToPx(12), 0, dpToPx(12), 0);
+                    chip.setBackgroundResource(R.drawable.bg_chip);
+                    chip.setTextColor(getResources().getColor(R.color.text_primary));
+                    chip.setFocusable(true);
+                    chip.setClickable(true);
+                    chip.setOnClickListener(x -> {
+                        input.setText(kw);
+                        input.setSelection(kw.length());
+                        doSearch.run();
+                    });
+                    historyRow.addView(chip);
+                }
+            }
+            android.view.View clearBtn = v.findViewById(R.id.btnClearHistory);
+            if (clearBtn != null) {
+                clearBtn.setOnClickListener(x -> {
+                    clearSearchHistory();
+                    historyRow.removeAllViews();
+                    historyBox.setVisibility(android.view.View.GONE);
+                });
+            }
+        }
+
         dlg.setOnShowListener(d -> {
             input.requestFocus();
             android.view.inputmethod.InputMethodManager im =
@@ -2462,6 +2531,7 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void performSearch(String query) {
+        addSearchHistory(query);
         if (query.isEmpty()) {
             clearSearch();
             return;
