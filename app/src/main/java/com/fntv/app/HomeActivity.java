@@ -1520,17 +1520,28 @@ public class HomeActivity extends AppCompatActivity {
         });
     }
 
-    /** 在线扩展条目：如果下面挂着多个子目录（=多个源/线路），先让用户选源 */
-    private void loadSourceChoices(final LinearLayout content, final PlayListItem item) {
-        if (item.guid == null || !item.guid.contains("fnmedia")) return;
+    /**
+     * 在线扩展条目：如果下面挂着多个「源」（子项类型是 TV/Movie/Directory，且不止一个），
+     * 先让用户选源；否则直接回调 onNoSources 走原有的季/集逻辑。
+     */
+    private void loadSourceChoices(final LinearLayout content, final PlayListItem item,
+                                   final Runnable onNoSources) {
+        if (item.guid == null || !item.guid.contains("fnmedia")) {
+            onNoSources.run();
+            return;
+        }
         ItemListRequest req = new ItemListRequest(item.guid,
-                java.util.Arrays.asList("Directory"), true, "create_time", "ASC", 100);
+                java.util.Arrays.asList("TV", "Movie", "Directory"), true,
+                "create_time", "ASC", 100);
         apiManager.getApi().getItemList(req).enqueue(new Callback<ApiResponse<ItemListResponse>>() {
             @Override
             public void onResponse(Call<ApiResponse<ItemListResponse>> call,
                                    Response<ApiResponse<ItemListResponse>> response) {
                 if (!response.isSuccessful() || response.body() == null || response.body().code != 0
-                        || response.body().data == null || response.body().data.list == null) return;
+                        || response.body().data == null || response.body().data.list == null) {
+                    onNoSources.run();
+                    return;
+                }
                 List<PlayListItem> kids = response.body().data.list;
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < Math.min(kids.size(), 8); i++) {
@@ -1538,60 +1549,83 @@ public class HomeActivity extends AppCompatActivity {
                     sb.append("[").append(k.title).append("|").append(k.type).append("]");
                 }
                 AppLog.d("Source", "item/list(" + item.guid + ") → " + kids.size() + " 项 " + sb);
-                // 只有「多个 Directory 子项」才当作多线路；单集/视频子项不处理
-                if (kids.size() < 2) return;
-                for (PlayListItem k : kids) {
-                    if (!"Directory".equalsIgnoreCase(k.type)) return;
-                }
-                // 渲染「选择线路」
-                TextView head = new TextView(HomeActivity.this);
-                head.setLayoutParams(new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                head.setPadding(0, 6, 0, 10);
-                head.setText("选择线路（" + kids.size() + " 个源）");
-                head.setTextColor(getResources().getColor(R.color.text_primary));
-                head.setTextSize(18);
-                head.setTypeface(Typeface.DEFAULT_BOLD);
-                content.addView(head, 0);
 
-                HorizontalScrollView hsv = new HorizontalScrollView(HomeActivity.this);
-                LinearLayout row = new LinearLayout(HomeActivity.this);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                for (final PlayListItem k : kids) {
-                    TextView chip = new TextView(HomeActivity.this);
-                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.WRAP_CONTENT, dpToPx(38));
-                    lp.setMargins(0, 0, dpToPx(10), 0);
-                    chip.setLayoutParams(lp);
-                    chip.setText(k.title != null ? k.title : "线路");
-                    chip.setTextSize(14);
-                    chip.setGravity(Gravity.CENTER);
-                    chip.setPadding(dpToPx(16), 0, dpToPx(16), 0);
-                    chip.setBackgroundResource(R.drawable.bg_chip);
-                    chip.setTextColor(getResources().getColor(R.color.text_primary));
-                    chip.setFocusable(true);
-                    chip.setClickable(true);
-                    chip.setOnClickListener(v -> {
-                        AppLog.d("Source", "选择线路 " + k.title + " → " + k.guid);
-                        showDetail(k);
-                    });
-                    row.addView(chip);
+                // 少于 2 个，或者混进了具体视频/集，就不当作多源
+                if (kids.size() < 2) {
+                    onNoSources.run();
+                    return;
                 }
-                hsv.addView(row);
-                hsv.setLayoutParams(new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                content.addView(hsv, 1);
+                for (PlayListItem k : kids) {
+                    if ("Video".equalsIgnoreCase(k.type) || "Episode".equalsIgnoreCase(k.type)) {
+                        onNoSources.run();
+                        return;
+                    }
+                }
+                showSourceChips(content, kids);
             }
+
             @Override public void onFailure(Call<ApiResponse<ItemListResponse>> call, Throwable t) {
                 AppLog.e("Source", "item/list 失败: " + t.getMessage());
+                onNoSources.run();
             }
         });
+    }
+
+    /** 渲染「选择线路」：源名｜剧名 → 只取竖线前的源名做按钮 */
+    private void showSourceChips(final LinearLayout content, final List<PlayListItem> sources) {
+        TextView head = new TextView(this);
+        head.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        head.setPadding(0, 6, 0, 10);
+        head.setText("选择线路（" + sources.size() + " 个源）");
+        head.setTextColor(getResources().getColor(R.color.text_primary));
+        head.setTextSize(18);
+        head.setTypeface(Typeface.DEFAULT_BOLD);
+        content.addView(head, 0);
+
+        HorizontalScrollView hsv = new HorizontalScrollView(this);
+        hsv.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        int idx = 1;
+        for (final PlayListItem k : sources) {
+            String raw = k.title == null ? "" : k.title;
+            int cut = raw.indexOf('｜');
+            if (cut < 0) cut = raw.indexOf('|');
+            if (cut > 0) raw = raw.substring(0, cut);
+            raw = raw.trim();
+            if (raw.isEmpty()) raw = "线路 " + idx;
+            final String label = raw;
+
+            TextView chip = new TextView(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, dpToPx(38));
+            lp.setMargins(0, 0, dpToPx(10), 0);
+            chip.setLayoutParams(lp);
+            chip.setText(label);
+            chip.setTextSize(14);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(dpToPx(16), 0, dpToPx(16), 0);
+            chip.setBackgroundResource(R.drawable.bg_chip);
+            chip.setTextColor(getResources().getColor(R.color.text_primary));
+            chip.setFocusable(true);
+            chip.setClickable(true);
+            chip.setOnClickListener(v -> {
+                AppLog.d("Source", "选择线路 " + label + " → " + k.guid);
+                showDetail(k);
+            });
+            row.addView(chip);
+            idx++;
+        }
+        hsv.addView(row);
+        hsv.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        content.addView(hsv, 1);
     }
 
     /** 构建详情页的核心内容（元数据、播放按钮、剧集列表） */
     private void buildDetailContent(LinearLayout content, PlayListItem item, PlayInfoResponse info,
                                      String epTitle, String series, int epNum, String pUrl) {
-        loadSourceChoices(content, item);   // 多源条目先出「选择线路」
         // 元数据卡片
         LinearLayout metaCard = new LinearLayout(this);
         metaCard.setLayoutParams(new LinearLayout.LayoutParams(
@@ -1818,18 +1852,17 @@ public class HomeActivity extends AppCompatActivity {
 
         // Episode 类型 → 先加载季列表，点击某季后加载该季剧集
         if (item.guid != null && !item.guid.isEmpty()) {
-            content.addView(makeSpacer(16));
-            // 扩展片源：直接点的可能是「集」而不是「季/文件夹」，season/list(集 guid) 会返回空，
-            // 这时用 play/info 里的 parentGuid 再试一次，避免「必须先播一遍才能看到集数」
-            String altGuid = null;
-            if (info != null && info.parentGuid != null && !info.parentGuid.isEmpty()
-                    && !info.parentGuid.equals(item.guid)) {
-                altGuid = info.parentGuid;
-            }
+            // 扩展片源：可能有多条线路 → 先选源；单源则直接进季/集
+            final String altGuid = (info != null && info.parentGuid != null
+                    && !info.parentGuid.isEmpty()
+                    && !info.parentGuid.equals(item.guid)) ? info.parentGuid : null;
             AppLog.d("Detail", "进入详情 item.guid=" + item.guid + " type=" + info.type
                     + " info.guid=" + info.guid + " parentGuid=" + (info.parentGuid == null ? "null" : info.parentGuid)
                     + " altGuid=" + altGuid);
-            loadSeasons(content, item.guid, item, playBtn, pTs, altGuid);
+            loadSourceChoices(content, item, () -> {
+                content.addView(makeSpacer(16));
+                loadSeasons(content, item.guid, item, playBtn, pTs, altGuid);
+            });
         }
 
     }

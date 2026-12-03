@@ -1,14 +1,14 @@
 {
-  "versionCode": 80,
-  "versionName": "1.6.8",
-  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.8/FNTV_1.6.8.apk",
-  "changelog": "1.在线扩展条目若包含多个子目录（多线路/多源），详情页顶部先显示「选择线路」\n2.选中线路后再进入该线路的剧集列表\n3.新增 D/Source 日志，记录 item/list 返回的子项（标题/类型），便于确认数据结构",
+  "versionCode": 81,
+  "versionName": "1.6.9",
+  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.9/FNTV_1.6.9.apk",
+  "changelog": "1.修复「选择线路」不出现：扩展的源子项类型是 TV 而不是 Directory\n2.选中线路后才加载该线路的季/集，未选时不显示集列表\n3.线路按钮只显示源名（取「源名｜剧名」竖线前部分）",
   "forceUpdate": false,
   "apkUrls": [
-    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.8/FNTV_1.6.8.apk",
-    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.8/FNTV_1.6.8.apk",
-    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.8/FNTV_1.6.8.apk",
-    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.8/FNTV_1.6.8.apk"
+    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.9/FNTV_1.6.9.apk",
+    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.9/FNTV_1.6.9.apk",
+    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.9/FNTV_1.6.9.apk",
+    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.9/FNTV_1.6.9.apk"
   ],
-  "sha256": "c18baa5815491f4b77ab3b8425a3a19ad965e417da80d9d0eef9a6c429dc96a6"
+  "sha256": "0415a140b35e40bedc95f09ff5b76ef32d05869cdcf9fc90b86b84f79449b031"
 }
