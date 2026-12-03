@@ -1,14 +1,14 @@
 {
-  "versionCode": 79,
-  "versionName": "1.6.7",
-  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.7/FNTV_1.6.7.apk",
-  "changelog": "1.修复白天模式下弹幕服务器地址、快进步长等输入框白字看不清\n2.弹幕设置/弹幕搜索/跳过片头尾/亮度等对话框改为跟随主题（白天浅底深字）\n3.弹幕搜索列表项、首页标签焦点文字颜色同步适配白夜模式",
+  "versionCode": 80,
+  "versionName": "1.6.8",
+  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.8/FNTV_1.6.8.apk",
+  "changelog": "1.在线扩展条目若包含多个子目录（多线路/多源），详情页顶部先显示「选择线路」\n2.选中线路后再进入该线路的剧集列表\n3.新增 D/Source 日志，记录 item/list 返回的子项（标题/类型），便于确认数据结构",
   "forceUpdate": false,
   "apkUrls": [
-    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.7/FNTV_1.6.7.apk",
-    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.7/FNTV_1.6.7.apk",
-    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.7/FNTV_1.6.7.apk",
-    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.7/FNTV_1.6.7.apk"
+    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.8/FNTV_1.6.8.apk",
+    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.8/FNTV_1.6.8.apk",
+    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.8/FNTV_1.6.8.apk",
+    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.8/FNTV_1.6.8.apk"
   ],
-  "sha256": "3ea74dd9f96e80ac85466ade8de64f043a5140d49f506ea3be0c6b351d9543a1"
+  "sha256": "c18baa5815491f4b77ab3b8425a3a19ad965e417da80d9d0eef9a6c429dc96a6"
 }

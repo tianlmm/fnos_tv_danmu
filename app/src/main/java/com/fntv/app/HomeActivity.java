@@ -1520,9 +1520,78 @@ public class HomeActivity extends AppCompatActivity {
         });
     }
 
+    /** 在线扩展条目：如果下面挂着多个子目录（=多个源/线路），先让用户选源 */
+    private void loadSourceChoices(final LinearLayout content, final PlayListItem item) {
+        if (item.guid == null || !item.guid.contains("fnmedia")) return;
+        ItemListRequest req = new ItemListRequest(item.guid,
+                java.util.Arrays.asList("Directory"), true, "create_time", "ASC", 100);
+        apiManager.getApi().getItemList(req).enqueue(new Callback<ApiResponse<ItemListResponse>>() {
+            @Override
+            public void onResponse(Call<ApiResponse<ItemListResponse>> call,
+                                   Response<ApiResponse<ItemListResponse>> response) {
+                if (!response.isSuccessful() || response.body() == null || response.body().code != 0
+                        || response.body().data == null || response.body().data.list == null) return;
+                List<PlayListItem> kids = response.body().data.list;
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < Math.min(kids.size(), 8); i++) {
+                    PlayListItem k = kids.get(i);
+                    sb.append("[").append(k.title).append("|").append(k.type).append("]");
+                }
+                AppLog.d("Source", "item/list(" + item.guid + ") → " + kids.size() + " 项 " + sb);
+                // 只有「多个 Directory 子项」才当作多线路；单集/视频子项不处理
+                if (kids.size() < 2) return;
+                for (PlayListItem k : kids) {
+                    if (!"Directory".equalsIgnoreCase(k.type)) return;
+                }
+                // 渲染「选择线路」
+                TextView head = new TextView(HomeActivity.this);
+                head.setLayoutParams(new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                head.setPadding(0, 6, 0, 10);
+                head.setText("选择线路（" + kids.size() + " 个源）");
+                head.setTextColor(getResources().getColor(R.color.text_primary));
+                head.setTextSize(18);
+                head.setTypeface(Typeface.DEFAULT_BOLD);
+                content.addView(head, 0);
+
+                HorizontalScrollView hsv = new HorizontalScrollView(HomeActivity.this);
+                LinearLayout row = new LinearLayout(HomeActivity.this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                for (final PlayListItem k : kids) {
+                    TextView chip = new TextView(HomeActivity.this);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, dpToPx(38));
+                    lp.setMargins(0, 0, dpToPx(10), 0);
+                    chip.setLayoutParams(lp);
+                    chip.setText(k.title != null ? k.title : "线路");
+                    chip.setTextSize(14);
+                    chip.setGravity(Gravity.CENTER);
+                    chip.setPadding(dpToPx(16), 0, dpToPx(16), 0);
+                    chip.setBackgroundResource(R.drawable.bg_chip);
+                    chip.setTextColor(getResources().getColor(R.color.text_primary));
+                    chip.setFocusable(true);
+                    chip.setClickable(true);
+                    chip.setOnClickListener(v -> {
+                        AppLog.d("Source", "选择线路 " + k.title + " → " + k.guid);
+                        showDetail(k);
+                    });
+                    row.addView(chip);
+                }
+                hsv.addView(row);
+                hsv.setLayoutParams(new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                content.addView(hsv, 1);
+            }
+            @Override public void onFailure(Call<ApiResponse<ItemListResponse>> call, Throwable t) {
+                AppLog.e("Source", "item/list 失败: " + t.getMessage());
+            }
+        });
+    }
+
     /** 构建详情页的核心内容（元数据、播放按钮、剧集列表） */
     private void buildDetailContent(LinearLayout content, PlayListItem item, PlayInfoResponse info,
                                      String epTitle, String series, int epNum, String pUrl) {
+        loadSourceChoices(content, item);   // 多源条目先出「选择线路」
         // 元数据卡片
         LinearLayout metaCard = new LinearLayout(this);
         metaCard.setLayoutParams(new LinearLayout.LayoutParams(
