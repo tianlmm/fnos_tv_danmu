@@ -1,14 +1,14 @@
 {
-  "versionCode": 78,
-  "versionName": "1.6.6",
-  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.6/FNTV_1.6.6.apk",
-  "changelog": "1.下载前并行测速，自动选最快的源\n2.支持断点续传（中断后从已下载位置继续，不重头开始）\n3.下载完成做 sha256 校验，不匹配自动删除\n4.按钮显示「测速中…」「下载中 42%（3/8MB）· 源2」",
+  "versionCode": 79,
+  "versionName": "1.6.7",
+  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.7/FNTV_1.6.7.apk",
+  "changelog": "1.修复白天模式下弹幕服务器地址、快进步长等输入框白字看不清\n2.弹幕设置/弹幕搜索/跳过片头尾/亮度等对话框改为跟随主题（白天浅底深字）\n3.弹幕搜索列表项、首页标签焦点文字颜色同步适配白夜模式",
   "forceUpdate": false,
   "apkUrls": [
-    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.6/FNTV_1.6.6.apk",
-    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.6/FNTV_1.6.6.apk",
-    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.6/FNTV_1.6.6.apk",
-    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.6/FNTV_1.6.6.apk"
+    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.7/FNTV_1.6.7.apk",
+    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.7/FNTV_1.6.7.apk",
+    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.7/FNTV_1.6.7.apk",
+    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.6.7/FNTV_1.6.7.apk"
   ],
-  "sha256": "e37a9a8e6611b01d39c7539235777756872330af77dc9443c3144edfdd8b8d46"
+  "sha256": "3ea74dd9f96e80ac85466ade8de64f043a5140d49f506ea3be0c6b351d9543a1"
 }

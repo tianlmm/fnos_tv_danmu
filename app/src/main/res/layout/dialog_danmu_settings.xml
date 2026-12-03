@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#FF1A1A1A">
+    android:background="@color/dialog_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -14,7 +14,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="弹幕设置"
-            android:textColor="#FFF"
+            android:textColor="@color/text_primary"
             android:textSize="18sp"
             android:textStyle="bold"
             android:paddingBottom="12dp" />
@@ -30,7 +30,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="弹幕开关"
-                android:textColor="#EEE" />
+                android:textColor="@color/text_primary" />
 
             <Switch
                 android:id="@+id/dm_sw"
@@ -53,7 +53,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="  滚动弹幕"
-                android:textColor="#CCC"
+                android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
             <Switch
@@ -76,7 +76,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="  顶部弹幕"
-                android:textColor="#CCC"
+                android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
             <Switch
@@ -99,7 +99,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="  底部弹幕"
-                android:textColor="#CCC"
+                android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
 
             <Switch
@@ -123,7 +123,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="时间比例缩放"
-                android:textColor="#EEE" />
+                android:textColor="@color/text_primary" />
 
             <Switch
                 android:id="@+id/dm_time_scale"
@@ -136,7 +136,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#333"
+            android:background="@color/bg_input"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="8dp" />
 
@@ -146,7 +146,7 @@
             android:layout_height="40dp"
             android:background="@drawable/bg_chip"
             android:text="手动匹配弹幕"
-            android:textColor="#FFF"
+            android:textColor="@color/text_primary"
             android:focusable="true" />
 
         <Button
@@ -155,14 +155,14 @@
             android:layout_height="40dp"
             android:background="@drawable/bg_chip"
             android:text="弹幕列表"
-            android:textColor="#FFF"
+            android:textColor="@color/text_primary"
             android:focusable="true"
             android:layout_marginTop="8dp" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="#333"
+            android:background="@color/bg_input"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="8dp" />
 
@@ -175,7 +175,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="文字描边"
-            android:textColor="#EEE"
+            android:textColor="@color/text_primary"
             android:paddingTop="8dp"
             android:paddingBottom="4dp"
             android:focusable="true"
@@ -202,7 +202,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="自定义刷新率"
-            android:textColor="#EEE"
+            android:textColor="@color/text_primary"
             android:paddingTop="4dp"
             android:paddingBottom="4dp"
             android:focusable="true"
@@ -236,7 +236,7 @@
                 android:layout_marginRight="6dp"
                 android:background="@drawable/bg_chip"
                 android:text="取消"
-                android:textColor="#999"
+                android:textColor="@color/text_secondary"
                 android:focusable="true" />
 
             <Button
@@ -247,7 +247,7 @@
                 android:layout_marginLeft="6dp"
                 android:background="@drawable/bg_chip"
                 android:text="确定"
-                android:textColor="#FFF"
+                android:textColor="@color/text_primary"
                 android:focusable="true" />
 
         </LinearLayout>

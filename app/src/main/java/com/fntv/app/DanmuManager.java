@@ -546,11 +546,11 @@ public class DanmuManager {
             results.removeAllViews();
             sBtn.setEnabled(false);
             sBtn.setText("搜索中...");
-            sBtn.setTextColor(0xFF808080);
+            sBtn.setTextColor(activity.getResources().getColor(com.fntv.app.R.color.text_secondary));
             Log.d(TAG, "搜索: " + kw);
             TextView ld = new TextView(activity);
             ld.setText("正在搜索  " + kw + "...");
-            ld.setTextColor(0xFF808080);
+            ld.setTextColor(activity.getResources().getColor(com.fntv.app.R.color.text_secondary));
             ld.setPadding(0, 12, 0, 10);
             ld.setTextSize(14);
             results.addView(ld);
@@ -582,10 +582,10 @@ public class DanmuManager {
                         if (finalArr.length() == 0) {
                             sBtn.setEnabled(true);
                             sBtn.setText("搜索");
-                            sBtn.setTextColor(0xFFFFFFFF);
+                            sBtn.setTextColor(activity.getResources().getColor(com.fntv.app.R.color.text_primary));
                             TextView e = new TextView(activity);
                             e.setText("未找到匹配结果");
-                            e.setTextColor(0xFF808080);
+                            e.setTextColor(activity.getResources().getColor(com.fntv.app.R.color.text_secondary));
                             e.setPadding(0, 20, 0, 10);
                             results.addView(e);
                             return;
@@ -603,7 +603,7 @@ public class DanmuManager {
                             Button b = new Button(activity);
                             b.setBackgroundResource(R.drawable.bg_search_item);
                             b.setText(labelStr);
-                            b.setTextColor(0xFFEEEEEE);
+                            b.setTextColor(activity.getResources().getColor(com.fntv.app.R.color.text_primary));
                             b.setPadding(16, 14, 16, 14);
                             b.setAllCaps(false);
                             b.setTextSize(14);
@@ -858,7 +858,7 @@ public class DanmuManager {
                         Button b = new Button(activity);
                         b.setBackgroundResource(R.drawable.bg_search_item);
                         b.setText(epLabels[ei]);
-                        b.setTextColor(0xFFEEEEEE);
+                        b.setTextColor(activity.getResources().getColor(com.fntv.app.R.color.text_primary));
                         b.setPadding(16, 14, 16, 14);
                         b.setAllCaps(false);
                         b.setTextSize(14);

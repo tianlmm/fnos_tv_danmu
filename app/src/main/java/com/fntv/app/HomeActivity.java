@@ -458,7 +458,8 @@ public class HomeActivity extends AppCompatActivity {
         tv.setFocusable(true);
         tv.setOnClickListener(v -> onClick.run());
         tv.setOnFocusChangeListener((v, f) -> {
-            ((TextView) v).setTextColor(f ? 0xFFFFFFFF : getResources().getColor(R.color.text_secondary));
+            ((TextView) v).setTextColor(f ? getResources().getColor(R.color.text_primary)
+                    : getResources().getColor(R.color.text_secondary));
             ((TextView) v).setTypeface(f ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         });
         return tv;
@@ -891,6 +892,17 @@ public class HomeActivity extends AppCompatActivity {
 
     // ==================== 横向滚动卡片 ====================
 
+
+    /** 设置里的输入框统一样式：文字/提示色跟随主题，避免白天看不清 */
+    private android.widget.EditText makeThemeInput(String text, int inputType) {
+        android.widget.EditText input = new android.widget.EditText(this);
+        input.setText(text == null ? "" : text);
+        input.setSelection(input.getText().length());
+        input.setInputType(inputType);
+        input.setTextColor(getResources().getColor(R.color.text_primary));
+        input.setHintTextColor(getResources().getColor(R.color.text_hint));
+        return input;
+    }
 
     /** 是否是电视（TV）设备：电视内存小、网络慢，预览要克制 */
     private boolean isTvDevice() {
@@ -1548,7 +1560,7 @@ public class HomeActivity extends AppCompatActivity {
         titleBig.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         titleBig.setText(bigTitle.trim());
-        titleBig.setTextColor(0xFFFFFFFF);
+        titleBig.setTextColor(getResources().getColor(R.color.text_primary));   // 白天模式下是深色字
         titleBig.setTextSize(22);
         titleBig.setTypeface(Typeface.DEFAULT_BOLD);
         metaCard.addView(titleBig);
@@ -1613,7 +1625,7 @@ public class HomeActivity extends AppCompatActivity {
 
             TextView ovLabel = new TextView(this);
             ovLabel.setText("简介");
-            ovLabel.setTextColor(0xFF78909C);
+            ovLabel.setTextColor(getResources().getColor(R.color.text_secondary));
             ovLabel.setTextSize(11);
             overviewCard.addView(ovLabel);
 
@@ -2582,9 +2594,8 @@ public class HomeActivity extends AppCompatActivity {
         rlDanmuSetting.setOnClickListener(v -> {
             android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this);
             b.setTitle("弹幕服务器地址");
-            final android.widget.EditText input = new android.widget.EditText(this);
-            input.setText(tvDanmuUrl.getText());
-            input.setSelection(input.getText().length());
+            final android.widget.EditText input = makeThemeInput(
+                    tvDanmuUrl.getText().toString(), android.text.InputType.TYPE_CLASS_TEXT);
             b.setView(input);
             b.setPositiveButton("保存", (dialog, which) -> {
                 String val = input.getText().toString().trim();
@@ -2608,10 +2619,8 @@ public class HomeActivity extends AppCompatActivity {
         rlSeekStep.setOnClickListener(v -> {
             android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this);
             b.setTitle("快进退步长（秒）");
-            final android.widget.EditText input = new android.widget.EditText(this);
-            input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-            input.setText(String.valueOf(savedStep[0]));
-            input.setSelection(input.getText().length());
+            final android.widget.EditText input = makeThemeInput(
+                    String.valueOf(savedStep[0]), android.text.InputType.TYPE_CLASS_NUMBER);
             b.setView(input);
             b.setPositiveButton("保存", (dialog, which) -> {
                 try {
@@ -2968,7 +2977,7 @@ public class HomeActivity extends AppCompatActivity {
 
         TextView tag = new TextView(this);
         tag.setTextSize(9);
-        tag.setTextColor(0xFF78909C);
+        tag.setTextColor(getResources().getColor(R.color.text_secondary));
         tag.setText("直播");
         textBar.addView(tag);
 

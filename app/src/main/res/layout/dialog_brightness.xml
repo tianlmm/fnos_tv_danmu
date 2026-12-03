@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#FF1A1A1A"
+    android:background="@color/dialog_bg"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="亮度调节"
-        android:textColor="#FFF"
+        android:textColor="@color/text_primary"
         android:textSize="18sp"
         android:textStyle="bold"
         android:paddingBottom="12dp" />
@@ -33,7 +33,7 @@
             android:layout_marginRight="6dp"
             android:background="@drawable/bg_chip"
             android:text="重置"
-            android:textColor="#999"
+            android:textColor="@color/text_secondary"
             android:focusable="true" />
 
         <Button
@@ -44,7 +44,7 @@
             android:layout_marginRight="6dp"
             android:background="@drawable/bg_chip"
             android:text="取消"
-            android:textColor="#999"
+            android:textColor="@color/text_secondary"
             android:focusable="true" />
 
         <Button
@@ -55,7 +55,7 @@
             android:layout_marginLeft="6dp"
             android:background="@drawable/bg_chip"
             android:text="确定"
-            android:textColor="#FFF"
+            android:textColor="@color/text_primary"
             android:focusable="true" />
 
     </LinearLayout>

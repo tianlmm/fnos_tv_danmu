@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="#FF1A1A1A"
+    android:background="@color/dialog_bg"
     android:padding="16dp">
 
     <TextView
@@ -11,7 +11,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="搜索弹幕"
-        android:textColor="#FFF"
+        android:textColor="@color/text_primary"
         android:textSize="18sp"
         android:textStyle="bold"
         android:paddingBottom="12dp" />
@@ -29,8 +29,8 @@
             android:layout_weight="1"
             android:background="@drawable/bg_row_focus"
             android:hint="番剧名"
-            android:textColorHint="#666"
-            android:textColor="#EEE"
+            android:textColorHint="@color/text_hint"
+            android:textColor="@color/text_primary"
             android:textSize="15sp"
             android:paddingLeft="12dp"
             android:paddingRight="12dp" />
@@ -42,7 +42,7 @@
             android:layout_marginLeft="8dp"
             android:background="@drawable/bg_btn_primary"
             android:text="搜索"
-            android:textColor="#FFF"
+            android:textColor="@color/text_primary"
             android:textSize="14sp"
             android:paddingLeft="20dp"
             android:paddingRight="20dp"
@@ -69,7 +69,7 @@
         android:layout_marginTop="8dp"
         android:background="@drawable/bg_chip"
         android:text="取消"
-        android:textColor="#999"
+        android:textColor="@color/text_secondary"
         android:textSize="14sp"
         android:focusable="true" />
 
