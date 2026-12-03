@@ -1,14 +1,14 @@
 {
-  "versionCode": 82,
-  "versionName": "1.7.0",
-  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.0/FNTV_1.7.0.apk",
-  "changelog": "1.搜索框新增「最近搜索」：保留最近 10 条，点一下直接搜，可一键清空\n2.修复搜索弹窗「搜索」按钮白天模式白底深字看不清（改白字）\n3.线路选择确认可用：点源后进入该源的季/集",
+  "versionCode": 83,
+  "versionName": "1.7.1",
+  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.1/FNTV_1.7.1.apk",
+  "changelog": "1.选源后按返回，先回到「选择线路」那一页，而不是直接回首页\n2.详情页支持返回栈（最多 10 层），逐级往回\n3.日志新增 D/Source 栈深记录",
   "forceUpdate": false,
   "apkUrls": [
-    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.0/FNTV_1.7.0.apk",
-    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.0/FNTV_1.7.0.apk",
-    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.0/FNTV_1.7.0.apk",
-    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.0/FNTV_1.7.0.apk"
+    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.1/FNTV_1.7.1.apk",
+    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.1/FNTV_1.7.1.apk",
+    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.1/FNTV_1.7.1.apk",
+    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.1/FNTV_1.7.1.apk"
   ],
-  "sha256": "f8807367006478d84d5adae4f8703972026a7e1abfa01e4328ab4b8f226274fe"
+  "sha256": "d721346ed5921afef99d0578c0cffe2713adff8cd6030f2ce24ae54be719a9d6"
 }

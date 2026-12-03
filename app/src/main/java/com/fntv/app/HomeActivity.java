@@ -800,6 +800,8 @@ public class HomeActivity extends AppCompatActivity {
     private final java.util.Map<String, List<PlayListItem>> previewCache = new java.util.HashMap<>();
     /** 首页视图被「摘下」暂存，返回时直接贴回，避免重建导致闪烁 */
     private java.util.List<View> savedOverviewChildren;
+    /** 详情页返回栈：选源进入子条目后，返回先回到「选择线路」那一页 */
+    private final java.util.ArrayDeque<PlayListItem> detailBackStack = new java.util.ArrayDeque<>();
     /** 当前页面的刷新动作（详情/季/首页），由外层 ScrollView 的下拉手势触发 */
     private Runnable currentPageRefresh;
     private long lastPullRefreshMs = 0;
@@ -1391,6 +1393,21 @@ public class HomeActivity extends AppCompatActivity {
 
 
     private void showDetail(PlayListItem item) {
+        detailBackStack.clear();          // 从首页/搜索等处进入，清空栈
+        showDetailInternal(item);
+    }
+
+    /** 从「选择线路」进入某个源：把当前详情压栈，返回时回到选源页 */
+    private void showDetailFromSource(PlayListItem sourceItem) {
+        if (savedDetailItem != null) {
+            detailBackStack.push(savedDetailItem);
+            while (detailBackStack.size() > 10) detailBackStack.removeLast();
+        }
+        AppLog.d("Source", "压栈返回：栈深=" + detailBackStack.size());
+        showDetailInternal(sourceItem);
+    }
+
+    private void showDetailInternal(PlayListItem item) {
         switchTab(0);
         savedBrowseList = null; savedBrowseGuid = null;
         showingOverview = false;
@@ -1641,7 +1658,7 @@ public class HomeActivity extends AppCompatActivity {
             chip.setClickable(true);
             chip.setOnClickListener(v -> {
                 AppLog.d("Source", "选择线路 " + label + " → " + k.guid);
-                showDetail(k);
+                showDetailFromSource(k);
             });
             row.addView(chip);
             idx++;
@@ -3302,7 +3319,15 @@ public class HomeActivity extends AppCompatActivity {
                 buildDetailPage(savedDetailItem, savedDetailInfo);
                 return true;
             }
+            // 从某个源进来的 → 先回「选择线路」那一页
+            if (savedDetailItem != null && !detailBackStack.isEmpty()) {
+                PlayListItem prev = detailBackStack.pop();
+                AppLog.d("Source", "返回上一级详情，剩余栈深=" + detailBackStack.size());
+                showDetailInternal(prev);
+                return true;
+            }
             if (!showingOverview) {
+                detailBackStack.clear();
                 restoreOverview();
                 return true;
             }
