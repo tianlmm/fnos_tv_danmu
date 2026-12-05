@@ -2399,7 +2399,7 @@ public class HomeActivity extends AppCompatActivity {
             for (int c = 0; c < cols && idx < to; c++, idx++) {
                 PlayListItem ep = eps.get(idx);
                 View cell = makeEpisodeCell(ep, original, cellW);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cellW, dpToPx(46));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cellW, dpToPx(56));
                 if (c < cols - 1) lp.rightMargin = gap;
                 cell.setLayoutParams(lp);
                 row.addView(cell);
@@ -2424,26 +2424,53 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
-    /** 一个集按钮：当前集蓝底白字，已播灰字，未播浅底 */
+    /** 一个集按钮：上方集号，下方文件名；当前集蓝底白字，已播灰字，未播浅底 */
     private View makeEpisodeCell(final PlayListItem ep, final PlayListItem original, int cellW) {
         boolean isCurrent = original != null && ep.guid != null && ep.guid.equals(original.guid);
         boolean played = ep.ts > 0 || ep.watched == 1;
         int num = ep.episodeNumber > 0 ? ep.episodeNumber : 0;
 
-        TextView cell = new TextView(this);
-        cell.setText(num > 0 ? String.valueOf(num) : "•");
-        cell.setTextSize(15);
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
         cell.setGravity(Gravity.CENTER);
+        cell.setPadding(dpToPx(4), dpToPx(4), dpToPx(4), dpToPx(4));
         cell.setFocusable(true);
         cell.setClickable(true);
         cell.setBackgroundResource(isCurrent ? R.drawable.bg_btn_primary : R.drawable.bg_chip);
-        if (isCurrent) {
-            cell.setTextColor(getResources().getColor(R.color.text_white));
-        } else if (played) {
-            cell.setTextColor(getResources().getColor(R.color.played));
-        } else {
-            cell.setTextColor(getResources().getColor(R.color.text_primary));
+
+        int fg = isCurrent ? getResources().getColor(R.color.text_white)
+                : played ? getResources().getColor(R.color.played)
+                : getResources().getColor(R.color.text_primary);
+
+        TextView numView = new TextView(this);
+        numView.setText(num > 0 ? String.valueOf(num) : "•");
+        numView.setTextSize(15);
+        numView.setGravity(Gravity.CENTER);
+        numView.setTextColor(fg);
+        numView.setTypeface(Typeface.DEFAULT_BOLD);
+        cell.addView(numView);
+
+        // 文件名：优先 ep.title，去掉与剧名重复的前缀
+        String fileName = ep.title == null ? "" : ep.title.trim();
+        if (!fileName.isEmpty()) {
+            String tv = ep.tvTitle != null ? ep.tvTitle.trim() : "";
+            if (!tv.isEmpty() && fileName.startsWith(tv)) {
+                fileName = fileName.substring(tv.length()).replaceFirst("^[\\s\\-_:：|｜]+", "");
+            }
+            if (fileName.matches("第?\\d+[集话]?")) fileName = "";   // 只剩「第1集」就不显示
         }
+        if (!fileName.isEmpty()) {
+            TextView nameView = new TextView(this);
+            nameView.setText(fileName);
+            nameView.setTextSize(9);
+            nameView.setGravity(Gravity.CENTER);
+            nameView.setSingleLine(true);
+            nameView.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+            nameView.setTextColor(isCurrent ? getResources().getColor(R.color.text_white)
+                    : getResources().getColor(R.color.text_hint));
+            cell.addView(nameView);
+        }
+
         cell.setOnClickListener(v -> launchPlayer(
                 ep.guid, ep.title, ep.tvTitle != null ? ep.tvTitle : "",
                 ep.episodeNumber, ep.poster, ep.getCategoryLabel(),
