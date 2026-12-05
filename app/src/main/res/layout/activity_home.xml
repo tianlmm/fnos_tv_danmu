@@ -85,6 +85,63 @@ DPAD 遥控器友好
                     android:paddingRight="12dp" />
             </HorizontalScrollView>
 
+
+            <!-- ===== 详情页固定顶栏（返回 + 标题）===== -->
+            <LinearLayout
+                android:id="@+id/detailTopBar"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@color/bg_page"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/btnDetailBack"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_chip"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingLeft="14dp"
+                    android:paddingRight="14dp"
+                    android:text="← 返回"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvDetailTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- ===== 线路切换栏（固定一行）===== -->
+            <HorizontalScrollView
+                android:id="@+id/detailSourceScroll"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/detailSourceRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp" />
+            </HorizontalScrollView>
+
             <ScrollView
                 android:id="@+id/homeScroll"
                 android:layout_width="match_parent"
@@ -549,6 +606,29 @@ DPAD 遥控器友好
                 </LinearLayout>
 
             </ScrollView>
+
+            <!-- ===== 详情页固定底部播放按钮 ===== -->
+            <LinearLayout
+                android:id="@+id/detailBottomBar"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:background="@color/bg_page"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/btnDetailPlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_btn_primary"
+                    android:text="▶ 播放"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_white"
+                    android:textSize="16sp" />
+            </LinearLayout>
 
         </LinearLayout>
 

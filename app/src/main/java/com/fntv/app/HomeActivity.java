@@ -47,6 +47,37 @@ public class HomeActivity extends AppCompatActivity {
     private final List<MediaDbItem> mediaLibraries = new ArrayList<>();
     /** 媒体库条目数（/mediadb/sum），用于媒体库列表右侧显示数量 */
     private final java.util.Map<String, Integer> libCounts = new java.util.HashMap<>();
+    /** 进入详情页时显示固定顶栏/底栏 */
+    private void showDetailChrome(String title, boolean bottomPlay) {
+        detailTitleText = title == null ? "" : title;
+        if (detailTopBar != null) {
+            detailTopBar.setVisibility(View.VISIBLE);
+            tvDetailTitle.setText(detailTitleText);
+        }
+        if (homeTopBar != null) homeTopBar.setVisibility(View.GONE);
+        if (libTabScroll != null) libTabScroll.setVisibility(View.GONE);
+        if (detailBottomBar != null) {
+            detailBottomBar.setVisibility(bottomPlay ? View.VISIBLE : View.GONE);
+        }
+        detailBottomVisible = bottomPlay;
+    }
+
+    /** 回到首页时隐藏详情固定栏 */
+    private void hideDetailChrome() {
+        if (detailTopBar != null) detailTopBar.setVisibility(View.GONE);
+        if (detailBottomBar != null) detailBottomBar.setVisibility(View.GONE);
+        if (detailSourceScroll != null) detailSourceScroll.setVisibility(View.GONE);
+        if (homeTopBar != null) homeTopBar.setVisibility(View.VISIBLE);
+        if (libTabScroll != null) libTabScroll.setVisibility(View.VISIBLE);
+    }
+
+    /** 顶栏返回按钮与返回键共用同一套层级逻辑 */
+    private void handleBack() {
+        android.view.KeyEvent ev = new android.view.KeyEvent(
+                android.view.KeyEvent.KEYCODE_BACK, android.view.KeyEvent.ACTION_DOWN);
+        onKeyDown(android.view.KeyEvent.KEYCODE_BACK, ev);
+    }
+
     /** 首页顶部三大快捷分类 */
     private View makeQuickEntries() {
         LinearLayout wrap = new LinearLayout(this);
@@ -157,6 +188,18 @@ public class HomeActivity extends AppCompatActivity {
     private HorizontalScrollView libTabScroll;
     private ScrollView homeScroll;
     private TextView tvHomeClock, tvHomeTitle;
+    private View homeTopBar;
+    // 详情页固定栏
+    private View detailTopBar, detailBottomBar, detailSourceScroll;
+    private android.widget.LinearLayout detailSourceRow;
+    private TextView tvDetailTitle;
+    private Button btnDetailPlay;
+    private String detailTitleText = "";
+    private boolean detailBottomVisible = false;
+    // 详情页当前播放参数（给固定播放按钮用）
+    private String dGuid, dTitle, dTvTitle, dPoster, dCategory, dParentGuid;
+    private int dEpNum;
+    private long dTs, dDur;
 
     // 媒体库浏览排序状态
     private String currentBrowseGuid;
@@ -262,6 +305,7 @@ public class HomeActivity extends AppCompatActivity {
         tvSettingServer = findViewById(R.id.tvSettingServer);
         libTabRow = findViewById(R.id.libTabRow);
         libTabScroll = findViewById(R.id.libTabScroll);
+        homeTopBar = findViewById(R.id.homeTopBar);
         homeScroll = findViewById(R.id.homeScroll);
         tvHomeClock = findViewById(R.id.tvHomeClock);
         tvHomeTitle = findViewById(R.id.tvHomeTitle);
@@ -304,6 +348,20 @@ public class HomeActivity extends AppCompatActivity {
         rlBufferTime = findViewById(R.id.rlBufferTime);
         tvBufferTimeValue = findViewById(R.id.tvBufferTimeValue);
         tvDanmuUrl = findViewById(R.id.tvDanmuUrl);
+        detailTopBar = findViewById(R.id.detailTopBar);
+        detailBottomBar = findViewById(R.id.detailBottomBar);
+        detailSourceScroll = findViewById(R.id.detailSourceScroll);
+        detailSourceRow = findViewById(R.id.detailSourceRow);
+        tvDetailTitle = findViewById(R.id.tvDetailTitle);
+        btnDetailPlay = findViewById(R.id.btnDetailPlay);
+        View btnDetailBack = findViewById(R.id.btnDetailBack);
+        if (btnDetailBack != null) btnDetailBack.setOnClickListener(v -> handleBack());
+        if (btnDetailPlay != null) btnDetailPlay.setOnClickListener(v -> {
+            if (dGuid != null && !dGuid.isEmpty()) {
+                launchPlayer(dGuid, dTitle, dTvTitle == null ? "" : dTvTitle,
+                        dEpNum, dPoster, dCategory == null ? "" : dCategory, dTs, dDur, dParentGuid);
+            }
+        });
         tvSettingServer.setText(prefs.getString("host", ""));
 
         TextView tvVersion = findViewById(R.id.tvVersionName);
@@ -422,6 +480,7 @@ public class HomeActivity extends AppCompatActivity {
         showingEpisodes = false;
         savedOverviewChildren = null;
         moviesContainer.removeAllViews();
+        hideDetailChrome();
         showingOverview = true;
         overviewBuilt = true;
 
@@ -1555,6 +1614,7 @@ public class HomeActivity extends AppCompatActivity {
                 == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
 
         String epTitle = info.item != null && info.item.title != null ? info.item.title : item.title;
+        showDetailChrome(epTitle, true);
         String series = info.item != null && info.item.tvTitle != null ? info.item.tvTitle : "";
         int epNum = info.item != null ? info.item.episodeNumber : 0;
 
@@ -1725,6 +1785,13 @@ public class HomeActivity extends AppCompatActivity {
 
     /** 渲染「选择线路」：源名｜剧名 → 只取竖线前的源名做按钮 */
     private void showSourceChips(final LinearLayout content, final List<PlayListItem> sources) {
+        // 详情页有固定线路栏时，直接渲染到顶栏下方那一行
+        if (detailSourceRow != null && detailSourceScroll != null) {
+            detailSourceRow.removeAllViews();
+            fillSourceRow(detailSourceRow, sources);
+            detailSourceScroll.setVisibility(View.VISIBLE);
+            return;
+        }
         TextView head = new TextView(this);
         head.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -1739,6 +1806,15 @@ public class HomeActivity extends AppCompatActivity {
         hsv.setHorizontalScrollBarEnabled(false);
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
+        fillSourceRow(row, sources);
+        hsv.addView(row);
+        hsv.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        content.addView(hsv, 1);
+    }
+
+    /** 往指定行里填源按钮 */
+    private void fillSourceRow(final LinearLayout row, final List<PlayListItem> sources) {
         int idx = 1;
         for (final PlayListItem k : sources) {
             String raw = k.title == null ? "" : k.title;
@@ -1769,10 +1845,6 @@ public class HomeActivity extends AppCompatActivity {
             row.addView(chip);
             idx++;
         }
-        hsv.addView(row);
-        hsv.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        content.addView(hsv, 1);
     }
 
     /** 构建详情页的核心内容（元数据、播放按钮、剧集列表） */
@@ -1929,6 +2001,10 @@ public class HomeActivity extends AppCompatActivity {
         final int pEp = item.episodeNumber;
         final int progressPct = pDur > 0 ? Math.max(0, Math.min(100, (int)(pTs * 100 / pDur))) : 0;
         final String pParentGuid = info.parentGuid != null && !info.parentGuid.isEmpty() ? info.parentGuid : item.parentGuid;
+
+        // 供固定底部播放按钮使用
+        dGuid = pGuid; dTitle = pTitle; dTvTitle = pTV; dPoster = pPoster;
+        dCategory = pCat; dEpNum = pEp; dTs = pTs; dDur = pDur; dParentGuid = pParentGuid;
 
         Log.d("Detail", "pParentGuid=" + pParentGuid + " info.parentGuid=" + (info.parentGuid != null ? info.parentGuid : "null") + " item.parentGuid=" + (item.parentGuid != null ? item.parentGuid : "null"));
         Log.d("Detail", "继续播放: info.ts=" + info.ts + " pTs=" + pTs
@@ -2449,6 +2525,7 @@ public class HomeActivity extends AppCompatActivity {
     private void showEpisodes(List<PlayListItem> eps, int sn, PlayListItem original) {
         showingEpisodes = true;
         detachOverview();
+        showDetailChrome("第 " + sn + " 季", false);
 
         // 标题
         TextView h = new TextView(this);
@@ -3485,6 +3562,7 @@ public class HomeActivity extends AppCompatActivity {
             }
             if (!showingOverview) {
                 detailBackStack.clear();
+                hideDetailChrome();
                 restoreOverview();
                 return true;
             }
