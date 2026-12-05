@@ -182,6 +182,11 @@ public class HomeActivity extends AppCompatActivity {
     private final java.util.Map<String, View> sectionHeaderViews = new java.util.HashMap<>();
     private boolean showingOverview = true;
     private boolean showingEpisodes = false;
+    private boolean showingEpisodeDetail = false;
+    // 当前季（返回时重建选集网格用）
+    private String curSeasonGuid;
+    private int curSeasonNum = 1;
+    private PlayListItem curSeasonOriginal;
     private boolean loadingPreviews = false;
     private boolean overviewLoading = false;
     private LinearLayout libTabRow;
@@ -2263,6 +2268,8 @@ public class HomeActivity extends AppCompatActivity {
     private void loadEpisodesForSeason(final String seasonGuid, final int seasonNumber,
                                        final PlayListItem original) {
         showingEpisodes = true;
+        showingEpisodeDetail = false;
+        curSeasonGuid = seasonGuid; curSeasonNum = seasonNumber; curSeasonOriginal = original;
         detachOverview();
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
@@ -2471,11 +2478,124 @@ public class HomeActivity extends AppCompatActivity {
             cell.addView(nameView);
         }
 
-        cell.setOnClickListener(v -> launchPlayer(
+        cell.setOnClickListener(v -> showEpisodeDetail(ep, original));
+        return cell;
+    }
+
+    /** 单集详情：集号 / 文件名 / 时长 / 进度 / 简介，主按钮起播 */
+    private void showEpisodeDetail(final PlayListItem ep, final PlayListItem original) {
+        showingEpisodeDetail = true;
+        showingEpisodes = false;
+        detachOverview();
+        moviesContainer.removeAllViews();
+
+        final String title = ep.episodeNumber > 0
+                ? "第 " + ep.episodeNumber + " 集"
+                : (ep.title != null && !ep.title.isEmpty() ? ep.title : "单集");
+        showDetailChrome(title, false);
+
+        LinearLayout page = new LinearLayout(this);
+        page.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dpToPx(16), dpToPx(8), dpToPx(16), dpToPx(24));
+
+        // 标题
+        TextView bigTitle = new TextView(this);
+        bigTitle.setText(title);
+        bigTitle.setTextColor(getResources().getColor(R.color.text_primary));
+        bigTitle.setTextSize(20);
+        bigTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        page.addView(bigTitle);
+
+        TextView subTitle = new TextView(this);
+        String tvName = ep.tvTitle != null && !ep.tvTitle.isEmpty() ? ep.tvTitle : "";
+        subTitle.setText(tvName.isEmpty() ? "" : tvName);
+        subTitle.setTextColor(getResources().getColor(R.color.text_secondary));
+        subTitle.setTextSize(13);
+        subTitle.setPadding(0, dpToPx(4), 0, dpToPx(12));
+        page.addView(subTitle);
+
+        // 信息卡
+        LinearLayout infoCard = new LinearLayout(this);
+        infoCard.setOrientation(LinearLayout.VERTICAL);
+        infoCard.setBackgroundResource(R.drawable.bg_card);
+        infoCard.setPadding(dpToPx(16), dpToPx(14), dpToPx(16), dpToPx(14));
+
+        addInfoRow(infoCard, "文件名",
+                ep.title != null && !ep.title.isEmpty() ? ep.title : "（未提供）");
+        long dur = ep.duration;
+        addInfoRow(infoCard, "时长", dur > 0 ? formatDuration(dur) : "未知");
+        addInfoRow(infoCard, "进度", ep.ts > 0 && dur > 0
+                ? formatDuration(ep.ts) + " / " + formatDuration(dur) + "（" + (ep.ts * 100 / dur) + "%）"
+                : (ep.ts > 0 ? formatDuration(ep.ts) : "未播放"));
+        if (ep.airDate != null && !ep.airDate.isEmpty()) addInfoRow(infoCard, "播出", ep.airDate);
+        page.addView(infoCard);
+        page.addView(makeSpacer(12));
+
+        // 简介
+        String ov = ep.overview;
+        if (ov != null && !ov.isEmpty()) {
+            LinearLayout ovCard = new LinearLayout(this);
+            ovCard.setOrientation(LinearLayout.VERTICAL);
+            ovCard.setBackgroundResource(R.drawable.bg_card);
+            ovCard.setPadding(dpToPx(16), dpToPx(14), dpToPx(16), dpToPx(14));
+            TextView ovLabel = new TextView(this);
+            ovLabel.setText("简介");
+            ovLabel.setTextSize(14);
+            ovLabel.setTypeface(Typeface.DEFAULT_BOLD);
+            ovLabel.setTextColor(getResources().getColor(R.color.text_primary));
+            ovCard.addView(ovLabel);
+            TextView ovText = new TextView(this);
+            ovText.setText(ov);
+            ovText.setTextSize(14);
+            ovText.setTextColor(getResources().getColor(R.color.text_secondary));
+            ovText.setLineSpacing(6, 1);
+            ovText.setPadding(0, dpToPx(8), 0, 0);
+            ovCard.addView(ovText);
+            page.addView(ovCard);
+            page.addView(makeSpacer(12));
+        }
+
+        // 播放按钮
+        Button play = new Button(this);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dpToPx(48));
+        plp.topMargin = dpToPx(8);
+        play.setLayoutParams(plp);
+        play.setBackgroundResource(R.drawable.bg_btn_primary);
+        play.setText(ep.ts > 0 ? "▶ 继续播放（" + formatDuration(ep.ts) + "）" : "▶ 播放");
+        play.setTextColor(getResources().getColor(R.color.text_white));
+        play.setTextSize(16);
+        play.setAllCaps(false);
+        play.setOnClickListener(v -> launchPlayer(
                 ep.guid, ep.title, ep.tvTitle != null ? ep.tvTitle : "",
                 ep.episodeNumber, ep.poster, ep.getCategoryLabel(),
                 ep.ts, ep.duration, ep.parentGuid));
-        return cell;
+        page.addView(play);
+
+        moviesContainer.addView(page);
+        AppLog.d("EpisodeDetail", "单集详情 " + ep.guid + " title=" + ep.title);
+    }
+
+    /** 单集详情里的一行「标签 + 值」 */
+    private void addInfoRow(LinearLayout parent, String label, String value) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, dpToPx(5), 0, dpToPx(5));
+        TextView l = new TextView(this);
+        l.setText(label);
+        l.setTextSize(13);
+        l.setTextColor(getResources().getColor(R.color.text_hint));
+        l.setLayoutParams(new LinearLayout.LayoutParams(dpToPx(64), ViewGroup.LayoutParams.WRAP_CONTENT));
+        row.addView(l);
+        TextView vview = new TextView(this);
+        vview.setText(value == null ? "" : value);
+        vview.setTextSize(13);
+        vview.setTextColor(getResources().getColor(R.color.text_primary));
+        vview.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        row.addView(vview);
+        parent.addView(row);
     }
 
     private void showEpisodesEmpty(LinearLayout page) {
@@ -3575,6 +3695,11 @@ public class HomeActivity extends AppCompatActivity {
                 return true;
             }
             // 剧集选择页 → 返回详情页
+            if (showingEpisodeDetail && curSeasonGuid != null) {
+                showingEpisodeDetail = false;
+                loadEpisodesForSeason(curSeasonGuid, curSeasonNum, curSeasonOriginal);
+                return true;
+            }
             if (showingEpisodes && savedDetailItem != null && savedDetailInfo != null) {
                 showingEpisodes = false;
                 buildDetailPage(savedDetailItem, savedDetailInfo);

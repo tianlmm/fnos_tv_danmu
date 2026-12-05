@@ -1,14 +1,14 @@
 {
-  "versionCode": 87,
-  "versionName": "1.9.2",
-  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.2/FNTV_1.9.2.apk",
-  "changelog": "1.选集卡片增加文件名：集号下方显示该集的文件名/标题（自动去掉与剧名重复的前缀）\n2.集卡片高度 46→56dp，文件名单行中间省略，不影响网格整齐\n3.当前集文件名随蓝底变白字，已播集为灰色",
+  "versionCode": 88,
+  "versionName": "1.9.3",
+  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.3/FNTV_1.9.3.apk",
+  "changelog": "1.新增单集详情页：点集先看信息，再决定播放\n2.详情含：集号、剧名、文件名、时长、进度（已看/未看/百分比）、播出日期、简介\n3.主按钮按进度显示「▶ 播放」或「▶ 继续播放（12:34）」\n4.返回先从单集详情回到选集网格，再回作品详情",
   "forceUpdate": false,
   "apkUrls": [
-    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.2/FNTV_1.9.2.apk",
-    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.2/FNTV_1.9.2.apk",
-    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.2/FNTV_1.9.2.apk",
-    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.2/FNTV_1.9.2.apk"
+    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.3/FNTV_1.9.3.apk",
+    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.3/FNTV_1.9.3.apk",
+    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.3/FNTV_1.9.3.apk",
+    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.3/FNTV_1.9.3.apk"
   ],
-  "sha256": "5391c89c147636a1013cf0aa2647dc4ac04206ac9aa6482f16881368884ac2a7"
+  "sha256": "b6ab55ad739d6fba0c18549116f108836992df7e31d11fa5b517faa52311d2f9"
 }
