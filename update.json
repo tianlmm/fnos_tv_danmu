@@ -1,14 +1,14 @@
 {
-  "versionCode": 84,
-  "versionName": "1.8.0",
-  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.8.0/FNTV_1.8.0.apk",
-  "changelog": "【布局优化 P1】\n1.底部导航改名：首页 / 媒体库 / 我的\n2.首页新增三大快捷分类（热门电影 / 热门剧集 / 动漫新番），带条目数\n3.新增「全部资源」统计卡（电影 X 部 · 剧集/动漫 Y 部），点击进入媒体库",
+  "versionCode": 85,
+  "versionName": "1.9.0",
+  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.0/FNTV_1.9.0.apk",
+  "changelog": "【双主题改版一次性落地】\n1.全套颜色 Token 换成规范值：主色 #165DFF，浅色 #FFFFFF/#F5F6F8/#ECEEF1，深色 #121316/#1C1D21/#27292E，文字三层 #1A1A1A/#5B5F66/#8A8F98 与 #FFFFFF/#B8BCC4/#7A7F88\n2.卡片、主按钮统一 12dp 圆角；去掉 drawable 里写死的颜色，全部走 Token\n3.底部导航 60dp、字号 12sp\n4.详情页简介支持「展开/收起」，默认 3 行\n5.选集改为网格（手机 5 列 / 电视 8 列），三态：当前集蓝底白字、已播灰字、未播浅底",
   "forceUpdate": false,
   "apkUrls": [
-    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.8.0/FNTV_1.8.0.apk",
-    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.8.0/FNTV_1.8.0.apk",
-    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.8.0/FNTV_1.8.0.apk",
-    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.8.0/FNTV_1.8.0.apk"
+    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.0/FNTV_1.9.0.apk",
+    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.0/FNTV_1.9.0.apk",
+    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.0/FNTV_1.9.0.apk",
+    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.0/FNTV_1.9.0.apk"
   ],
-  "sha256": "d06b5bff6386b9595678cdaabc668bd2fe12910b25a4e34921373a312a84d645"
+  "sha256": "b422535840d7af9a8a8f8fb29b9ba2ced9257768513e5956b12ae82c8f6c17eb"
 }

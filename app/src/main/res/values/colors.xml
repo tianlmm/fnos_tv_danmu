@@ -1,42 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 浅色主题 Token（按改版规范） -->
 <resources>
-    <!-- 主题色 -->
-    <color name="colorPrimary">#FF37474F</color>
-    <color name="colorPrimaryDark">#FF263238</color>
-    <color name="colorPrimaryLight">#FF546E7A</color>
-    <color name="colorAccent">#FF3370FF</color>
+    <!-- 主色 -->
+    <color name="colorPrimary">#FF165DFF</color>
+    <color name="colorPrimaryDark">#FF0E4AD6</color>
+    <color name="colorPrimaryLight">#FFE8F0FF</color>
+    <color name="colorAccent">#FF165DFF</color>
+    <color name="primary_pressed">#FF0E4AD6</color>
+    <color name="primary_weak">#FFE8F0FF</color>
 
-    <!-- 白天模式：背景 / 卡片 / 输入框 -->
-    <color name="bg_dark">#FFF5F5F7</color>
+    <!-- 背景三层 -->
+    <color name="bg_dark">#FFFFFFFF</color>
+    <color name="bg_page">#FFFFFFFF</color>
+    <color name="bg_secondary">#FFF5F6F8</color>
+    <color name="bg_tertiary">#FFECEEF1</color>
     <color name="bg_card">#FFFFFFFF</color>
-    <color name="bg_input">#FFF0F0F3</color>
-    <color name="bg_button_normal">#FF37474F</color>
-    <color name="bg_button_focused">#FF546E7A</color>
-    <color name="bg_button_pressed">#FF263238</color>
+    <color name="bg_input">#FFF5F6F8</color>
+    <color name="chip_bg">#FFF5F6F8</color>
+    <color name="bg_button_normal">#FF165DFF</color>
+    <color name="bg_button_focused">#FF0E4AD6</color>
+    <color name="bg_button_pressed">#FF0E4AD6</color>
     <color name="bg_card_focused">#FFE8F0FF</color>
-    <color name="chip_bg">#FFEDEDF1</color>
 
-    <!-- 文字 -->
+    <!-- 文字三层 -->
     <color name="text_primary">#FF1A1A1A</color>
-    <color name="text_secondary">#FF5F5F66</color>
-    <color name="text_hint">#FF8E8E93</color>
+    <color name="text_secondary">#FF5B5F66</color>
+    <color name="text_hint">#FF8A8F98</color>
     <color name="text_white">#FFFFFFFF</color>
 
-    <!-- 边框 / 分割线 -->
-    <color name="border_light">#FFD8D8DE</color>
-    <color name="border_focused">#FF3370FF</color>
-    <color name="divider">#FFE4E4E9</color>
+    <!-- 分割线 / 边框 -->
+    <color name="divider">#FFE5E7EB</color>
+    <color name="border_light">#FFECEEF1</color>
+    <color name="border_focused">#FF165DFF</color>
 
-    <!-- 状态色 -->
-    <color name="success">#FF2E7D32</color>
-    <color name="error">#FFC62828</color>
+    <!-- 状态 -->
+    <color name="success">#FF16A34A</color>
+    <color name="played">#FF6B7280</color>
+    <color name="error">#FFDC2626</color>
+
+    <!-- 组件专用 -->
+    <color name="tab_bar_bg">#FFFFFFFF</color>
+    <color name="tab_sel_bg">#FFE8F0FF</color>
+    <color name="tab_sel_stroke">#FF165DFF</color>
+    <color name="dialog_bg">#FFFFFFFF</color>
+    <color name="dialog_stroke">#FFE5E7EB</color>
+    <color name="focus_bg">#FFE8F0FF</color>
+    <color name="focus_stroke">#FF165DFF</color>
 
     <color name="transparent">#00000000</color>
-    <color name="tab_bar_bg">#FFFFFFFF</color>
-    <color name="tab_sel_bg">#FFE8EEFF</color>
-    <color name="tab_sel_stroke">#FF3370FF</color>
-    <color name="dialog_bg">#FFFFFFFF</color>
-    <color name="dialog_stroke">#FFE0E0E6</color>
-    <color name="focus_bg">#FFE3EBFF</color>
-    <color name="focus_stroke">#FF3370FF</color>
 </resources>

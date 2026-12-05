@@ -266,7 +266,7 @@ DPAD 遥控器友好
                             android:layout_height="wrap_content"
                             android:text="用户名: --"
                             android:textColor="@color/text_secondary"
-                            android:textSize="13sp" />
+                            android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/tvSettingServer"
@@ -491,7 +491,7 @@ DPAD 遥控器友好
                             android:layout_height="wrap_content"
                             android:text="FN TV v1.0"
                             android:textColor="@color/text_secondary"
-                            android:textSize="13sp" />
+                            android:textSize="12sp" />
 
                         <Button
                             android:id="@+id/btnCheckUpdate"
@@ -563,7 +563,7 @@ DPAD 遥控器友好
     <LinearLayout
         android:id="@+id/tabBar"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
+        android:layout_height="60dp"
         android:background="@color/tab_bar_bg"
         android:gravity="center"
         android:orientation="horizontal"
@@ -582,7 +582,7 @@ DPAD 遥控器友好
             android:text="首页"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <Button
             android:id="@+id/tabLibrary"
@@ -597,7 +597,7 @@ DPAD 遥控器友好
             android:text="媒体库"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <Button
             android:id="@+id/tabSettings"
@@ -611,7 +611,7 @@ DPAD 遥控器友好
             android:text="我的"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
     </LinearLayout>
 

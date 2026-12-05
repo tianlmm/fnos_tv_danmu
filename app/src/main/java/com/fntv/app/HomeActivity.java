@@ -1884,14 +1884,7 @@ public class HomeActivity extends AppCompatActivity {
             ovLabel.setTextSize(11);
             overviewCard.addView(ovLabel);
 
-            androidx.core.widget.NestedScrollView ovScroll = new androidx.core.widget.NestedScrollView(this);
-            ovScroll.setLayoutParams(new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, 300));
-            ovScroll.setFocusable(true);
-            ovScroll.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
-            ovScroll.setOnFocusChangeListener((v, hasFocus) ->
-                    v.setBackgroundColor(hasFocus ? 0x33FFFFFF : 0x00000000));
-            TextView ov = new TextView(this);
+            final TextView ov = new TextView(this);
             ov.setLayoutParams(new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             ov.setPadding(0, 6, 0, 0);
@@ -1899,8 +1892,23 @@ public class HomeActivity extends AppCompatActivity {
             ov.setTextColor(getResources().getColor(R.color.text_secondary));
             ov.setTextSize(14);
             ov.setLineSpacing(6, 1);
-            ovScroll.addView(ov);
-            overviewCard.addView(ovScroll);
+            ov.setMaxLines(3);
+            ov.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            overviewCard.addView(ov);
+
+            final TextView expandBtn = new TextView(this);
+            expandBtn.setText("展开 ▾");
+            expandBtn.setTextSize(13);
+            expandBtn.setTextColor(getResources().getColor(R.color.colorAccent));
+            expandBtn.setPadding(0, 8, 0, 0);
+            expandBtn.setFocusable(true);
+            expandBtn.setClickable(true);
+            expandBtn.setOnClickListener(v -> {
+                boolean expanded = ov.getMaxLines() == Integer.MAX_VALUE;
+                ov.setMaxLines(expanded ? 3 : Integer.MAX_VALUE);
+                expandBtn.setText(expanded ? "展开 ▾" : "收起 ▴");
+            });
+            overviewCard.addView(expandBtn);
             content.addView(overviewCard);
             content.addView(makeSpacer(12));
         }
@@ -2298,16 +2306,31 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
-    /** 分批渲染，每批 30 集，避免 80 集一次性 addView 卡顿 */
+    /** 选集网格：每格一个数字，三态（未播 / 已播 / 当前），每批 30 个 */
     private void renderEpisodeBatch(final LinearLayout page, final List<PlayListItem> eps,
                                     final int from, final PlayListItem original) {
         int to = Math.min(from + 30, eps.size());
-        for (int i = from; i < to; i++) {
-            PlayListItem ep = eps.get(i);
-            page.addView(makeEpisodeItem(ep, original != null && ep.guid != null
-                    && ep.guid.equals(original.guid)));
-            page.addView(makeSpacer(8));
+        int cols = isTvDevice() ? 8 : 5;
+        int gap = dpToPx(8);
+        int avail = getResources().getDisplayMetrics().widthPixels - dpToPx(36);
+        int cellW = Math.max(dpToPx(44), (avail - gap * (cols - 1)) / cols);
+
+        int idx = from;
+        while (idx < to) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setPadding(0, 0, 0, gap);
+            for (int c = 0; c < cols && idx < to; c++, idx++) {
+                PlayListItem ep = eps.get(idx);
+                View cell = makeEpisodeCell(ep, original, cellW);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cellW, dpToPx(46));
+                if (c < cols - 1) lp.rightMargin = gap;
+                cell.setLayoutParams(lp);
+                row.addView(cell);
+            }
+            page.addView(row);
         }
+
         if (to < eps.size()) {
             Button more = new Button(this);
             more.setText("加载更多（还有 " + (eps.size() - to) + " 集）");
@@ -2315,13 +2338,41 @@ public class HomeActivity extends AppCompatActivity {
                     ViewGroup.LayoutParams.MATCH_PARENT, dpToPx(48)));
             more.setBackgroundResource(R.drawable.bg_btn_primary);
             more.setTextColor(getResources().getColor(R.color.text_white));
+            more.setTextSize(15);
             more.setOnClickListener(v -> {
                 page.removeView(more);
                 renderEpisodeBatch(page, eps, to, original);
             });
+            page.addView(makeSpacer(4));
             page.addView(more);
-            page.addView(makeSpacer(8));
         }
+    }
+
+    /** 一个集按钮：当前集蓝底白字，已播灰字，未播浅底 */
+    private View makeEpisodeCell(final PlayListItem ep, final PlayListItem original, int cellW) {
+        boolean isCurrent = original != null && ep.guid != null && ep.guid.equals(original.guid);
+        boolean played = ep.ts > 0 || ep.watched == 1;
+        int num = ep.episodeNumber > 0 ? ep.episodeNumber : 0;
+
+        TextView cell = new TextView(this);
+        cell.setText(num > 0 ? String.valueOf(num) : "•");
+        cell.setTextSize(15);
+        cell.setGravity(Gravity.CENTER);
+        cell.setFocusable(true);
+        cell.setClickable(true);
+        cell.setBackgroundResource(isCurrent ? R.drawable.bg_btn_primary : R.drawable.bg_chip);
+        if (isCurrent) {
+            cell.setTextColor(getResources().getColor(R.color.text_white));
+        } else if (played) {
+            cell.setTextColor(getResources().getColor(R.color.played));
+        } else {
+            cell.setTextColor(getResources().getColor(R.color.text_primary));
+        }
+        cell.setOnClickListener(v -> launchPlayer(
+                ep.guid, ep.title, ep.tvTitle != null ? ep.tvTitle : "",
+                ep.episodeNumber, ep.poster, ep.getCategoryLabel(),
+                ep.ts, ep.duration, ep.parentGuid));
+        return cell;
     }
 
     private void showEpisodesEmpty(LinearLayout page) {
