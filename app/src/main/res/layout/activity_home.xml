@@ -579,7 +579,7 @@ DPAD 遥控器友好
             android:background="@drawable/selector_tab"
             android:focusable="true"
             android:nextFocusRight="@+id/tabLibrary"
-            android:text="影视"
+            android:text="首页"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="13sp" />
@@ -608,7 +608,7 @@ DPAD 遥控器友好
             android:background="@drawable/selector_tab"
             android:focusable="true"
             android:nextFocusLeft="@+id/tabLibrary"
-            android:text="设置"
+            android:text="我的"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="13sp" />

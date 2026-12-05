@@ -1,14 +1,14 @@
 {
-  "versionCode": 83,
-  "versionName": "1.7.1",
-  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.1/FNTV_1.7.1.apk",
-  "changelog": "1.选源后按返回，先回到「选择线路」那一页，而不是直接回首页\n2.详情页支持返回栈（最多 10 层），逐级往回\n3.日志新增 D/Source 栈深记录",
+  "versionCode": 84,
+  "versionName": "1.8.0",
+  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.8.0/FNTV_1.8.0.apk",
+  "changelog": "【布局优化 P1】\n1.底部导航改名：首页 / 媒体库 / 我的\n2.首页新增三大快捷分类（热门电影 / 热门剧集 / 动漫新番），带条目数\n3.新增「全部资源」统计卡（电影 X 部 · 剧集/动漫 Y 部），点击进入媒体库",
   "forceUpdate": false,
   "apkUrls": [
-    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.1/FNTV_1.7.1.apk",
-    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.1/FNTV_1.7.1.apk",
-    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.1/FNTV_1.7.1.apk",
-    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.7.1/FNTV_1.7.1.apk"
+    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.8.0/FNTV_1.8.0.apk",
+    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.8.0/FNTV_1.8.0.apk",
+    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.8.0/FNTV_1.8.0.apk",
+    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.8.0/FNTV_1.8.0.apk"
   ],
-  "sha256": "d721346ed5921afef99d0578c0cffe2713adff8cd6030f2ce24ae54be719a9d6"
+  "sha256": "d06b5bff6386b9595678cdaabc668bd2fe12910b25a4e34921373a312a84d645"
 }
