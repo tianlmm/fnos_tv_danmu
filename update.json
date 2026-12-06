@@ -1,14 +1,14 @@
 {
-  "versionCode": 89,
-  "versionName": "1.9.4",
-  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.4/FNTV_1.9.4.apk",
-  "changelog": "【对齐官方 App 结构】\n1.底部导航「我的」改为「我」\n2.首页顺序改为：快捷入口 → 继续观看 → 分类统计 → 媒体库分区\n3.快捷入口改为取真实媒体库（strm/热门电影/热门剧集…），不再写死\n4.统计改为胶囊行：全部 N · 电影 N · 电视节目 N，点击直达对应库\n5.详情页新增来源说明：「来源：影院·巨量　点击按该线路直接播放，不自动竞速」",
+  "versionCode": 90,
+  "versionName": "2.0.0",
+  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.0/FNTV_2.0.0.apk",
+  "changelog": "【重要：系统要求变更】\n1.最低系统提高到 Android 7.0（API 24），不再支持 Android 4.4–6.x\n2.原因：4.4 默认不启用 TLS 1.2 导致 HTTPS 连不上、系统 WebView 过旧、缺少 H.265 硬解\n3.Android 7 起 TLS 1.2 默认启用、WebView 内核较新、硬解支持完善，联网与播放更稳定",
   "forceUpdate": false,
   "apkUrls": [
-    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.4/FNTV_1.9.4.apk",
-    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.4/FNTV_1.9.4.apk",
-    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.4/FNTV_1.9.4.apk",
-    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v1.9.4/FNTV_1.9.4.apk"
+    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.0/FNTV_2.0.0.apk",
+    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.0/FNTV_2.0.0.apk",
+    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.0/FNTV_2.0.0.apk",
+    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.0/FNTV_2.0.0.apk"
   ],
-  "sha256": "8136220baf50923a049f3768c7922405f5752778031f677f88de757e08ef94de"
+  "sha256": "71eba16706e52f7833b46f96a2d94efe0361f7b56f11058bc6e9c723639e393b"
 }

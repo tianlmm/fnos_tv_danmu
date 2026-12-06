@@ -34,7 +34,7 @@
 
 | 项 | 要求 |
 |---|---|
-| 系统 | Android 4.4（API 19）及以上 |
+| 系统 | **Android 7.0（API 24）及以上**（2.0.0 起不再支持 Android 4.4–6.x） |
 | 服务端 | 飞牛影视（trim.media）已安装并启用 |
 | 在线资源（可选） | [fnmedia-ext](https://github.com/yujian0815/fnmedia-ext) 影视在线扩展 |
 | 弹幕（可选） | [danmu_api](https://github.com/huangxd-/danmu_api)，默认端口 9321 |
