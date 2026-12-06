@@ -688,7 +688,7 @@ DPAD 遥控器友好
             android:background="@drawable/selector_tab"
             android:focusable="true"
             android:nextFocusLeft="@+id/tabLibrary"
-            android:text="我的"
+            android:text="我"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="12sp" />

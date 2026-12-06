@@ -78,31 +78,27 @@ public class HomeActivity extends AppCompatActivity {
         onKeyDown(android.view.KeyEvent.KEYCODE_BACK, ev);
     }
 
-    /** 首页顶部三大快捷分类 */
+    /** 首页顶部快捷入口：优先取前 3 个真实媒体库，不足时用默认文案 */
     private View makeQuickEntries() {
         LinearLayout wrap = new LinearLayout(this);
         wrap.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         wrap.setOrientation(LinearLayout.HORIZONTAL);
-        wrap.setPadding(6, 4, 6, 6);
+        wrap.setPadding(6, 4, 6, 8);
 
-        String[] keys = {"电影", "剧集", "动漫"};
-        String[] labels = {"热门电影", "热门剧集", "动漫新番"};
+        final String[] fallback = {"热门电影", "热门剧集", "动漫新番"};
         int gap = dpToPx(8);
         int totalW = getResources().getDisplayMetrics().widthPixels - dpToPx(12) - gap * 2;
         int cardW = Math.max(dpToPx(96), totalW / 3);
 
-        for (int i = 0; i < keys.length; i++) {
-            MediaDbItem target = null;
-            for (MediaDbItem lib : mediaLibraries) {
-                if (lib.title != null && lib.title.contains(keys[i])) { target = lib; break; }
-            }
-            final MediaDbItem t = target;
-            final String label = target != null && target.title != null ? target.title : labels[i];
+        for (int i = 0; i < 3; i++) {
+            final MediaDbItem lib = i < mediaLibraries.size() ? mediaLibraries.get(i) : null;
+            final String label = lib != null && lib.title != null && !lib.title.isEmpty()
+                    ? lib.title : fallback[i];
 
             LinearLayout card = new LinearLayout(this);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cardW, dpToPx(64));
-            if (i < keys.length - 1) lp.rightMargin = gap;
+            if (i < 2) lp.rightMargin = gap;
             card.setLayoutParams(lp);
             card.setOrientation(LinearLayout.VERTICAL);
             card.setGravity(Gravity.CENTER_VERTICAL);
@@ -115,67 +111,71 @@ public class HomeActivity extends AppCompatActivity {
             title.setTextSize(16);
             title.setTypeface(Typeface.DEFAULT_BOLD);
             title.setTextColor(getResources().getColor(R.color.text_primary));
+            title.setSingleLine(true);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
             card.addView(title);
 
             TextView sub = new TextView(this);
-            int cnt = target != null && libCounts.containsKey(target.guid) ? libCounts.get(target.guid) : -1;
-            sub.setText(cnt >= 0 ? cnt + " 部" : (target == null ? "暂无" : "查看全部"));
+            int cnt = lib != null && libCounts.containsKey(lib.guid) ? libCounts.get(lib.guid) : -1;
+            sub.setText(cnt >= 0 ? cnt + " 部" : "查看全部");
             sub.setTextSize(12);
             sub.setTextColor(getResources().getColor(R.color.text_secondary));
             card.addView(sub);
 
-            if (t != null) {
-                card.setOnClickListener(v -> browseItems(t.guid, t.title));
-            }
+            if (lib != null) card.setOnClickListener(v -> browseItems(lib.guid, lib.title));
             wrap.addView(card);
         }
         return wrap;
     }
 
-    /** 「全部资源 / 电影 / 剧集」统计卡 */
-    private View makeStatsCard() {
-        int movieCnt = 0, tvCnt = 0;
+    /** 分类统计胶囊：全部 / 电影 / 电视节目 */
+    private View makeStatChips() {
+        int total = 0, movieCnt = 0, tvCnt = 0;
+        MediaDbItem movieLib = null, tvLib = null;
         for (MediaDbItem lib : mediaLibraries) {
             Integer c = libCounts.get(lib.guid);
             int n = c == null ? 0 : c;
-            if (lib.title != null && lib.title.contains("电影")) movieCnt += n;
-            else if (lib.title != null && (lib.title.contains("剧") || lib.title.contains("动漫"))) tvCnt += n;
+            total += n;
+            String t = lib.title == null ? "" : lib.title;
+            if (t.contains("电影") || t.contains("strm")) { movieCnt += n; if (movieLib == null) movieLib = lib; }
+            else if (t.contains("剧") || t.contains("电视") || t.contains("动漫")) {
+                tvCnt += n; if (tvLib == null) tvLib = lib;
+            }
         }
-        LinearLayout card = new LinearLayout(this);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(dpToPx(6), dpToPx(6), dpToPx(6), dpToPx(10));
-        card.setLayoutParams(lp);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dpToPx(16), dpToPx(12), dpToPx(16), dpToPx(12));
-        card.setBackgroundResource(R.drawable.bg_card);
-        card.setFocusable(true);
 
-        TextView all = new TextView(this);
-        all.setText("全部资源");
-        all.setTextSize(15);
-        all.setTypeface(Typeface.DEFAULT_BOLD);
-        all.setTextColor(getResources().getColor(R.color.text_primary));
-        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-        all.setLayoutParams(alp);
-        card.addView(all);
+        LinearLayout rowWrap = new LinearLayout(this);
+        rowWrap.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        rowWrap.setOrientation(LinearLayout.HORIZONTAL);
+        rowWrap.setPadding(6, 0, 6, dpToPx(10));
 
-        TextView detail = new TextView(this);
-        detail.setText("电影 " + movieCnt + " 部 · 剧集/动漫 " + tvCnt + " 部");
-        detail.setTextSize(13);
-        detail.setTextColor(getResources().getColor(R.color.text_secondary));
-        card.addView(detail);
-
-        TextView arrow = new TextView(this);
-        arrow.setText(" ›");
-        arrow.setTextSize(18);
-        arrow.setTextColor(getResources().getColor(R.color.text_hint));
-        card.addView(arrow);
-
-        card.setOnClickListener(v -> { switchTab(1); loadMediaLibraries(); });
-        return card;
+        final MediaDbItem fMovieLib = movieLib, fTvLib = tvLib;
+        String[][] chips = {{"全部", String.valueOf(total)}, {"电影", String.valueOf(movieCnt)},
+                {"电视节目", String.valueOf(tvCnt)}};
+        for (int i = 0; i < chips.length; i++) {
+            TextView chip = new TextView(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, dpToPx(36));
+            lp.rightMargin = dpToPx(8);
+            chip.setLayoutParams(lp);
+            chip.setText(chips[i][0] + "  " + chips[i][1]);
+            chip.setTextSize(13);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(dpToPx(14), 0, dpToPx(14), 0);
+            chip.setBackgroundResource(R.drawable.bg_chip);
+            chip.setTextColor(getResources().getColor(R.color.text_primary));
+            chip.setFocusable(true);
+            chip.setClickable(true);
+            final int idx = i;
+            chip.setOnClickListener(v -> {
+                if (idx == 0) { switchTab(1); loadMediaLibraries(); }
+                else if (idx == 1 && fMovieLib != null) browseItems(fMovieLib.guid, fMovieLib.title);
+                else if (idx == 2 && fTvLib != null) browseItems(fTvLib.guid, fTvLib.title);
+                else { switchTab(1); loadMediaLibraries(); }
+            });
+            rowWrap.addView(chip);
+        }
+        return rowWrap;
     }
 
     /** 首页分区标题视图，供顶部媒体库标签跳转 */
@@ -183,6 +183,8 @@ public class HomeActivity extends AppCompatActivity {
     private boolean showingOverview = true;
     private boolean showingEpisodes = false;
     private boolean showingEpisodeDetail = false;
+    /** 当前选中的在线线路名（用于详情页来源说明） */
+    private String currentSourceTitle;
     // 当前季（返回时重建选集网格用）
     private String curSeasonGuid;
     private int curSeasonNum = 1;
@@ -489,7 +491,10 @@ public class HomeActivity extends AppCompatActivity {
         showingOverview = true;
         overviewBuilt = true;
 
-        // 继续观看（最顶部，占位，稍后由 loadContinueWatching 填充）
+        // ===== ① 顶部快捷入口（取前 3 个媒体库）=====
+        moviesContainer.addView(makeQuickEntries());
+
+        // ===== ② 继续观看（占位，稍后由 loadContinueWatching 填充）=====
         LinearLayout continueWatchingBox = new LinearLayout(this);
         continueWatchingBox.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -500,11 +505,8 @@ public class HomeActivity extends AppCompatActivity {
             addContinueWatchingApi(continueWatchingBox, lastContinueItems, -1);
         }
 
-        // ===== 快捷分类入口（热门电影 / 热门剧集 / 动漫新番）=====
-        moviesContainer.addView(makeQuickEntries());
-
-        // ===== 资源统计卡 =====
-        moviesContainer.addView(makeStatsCard());
+        // ===== ③ 分类统计胶囊（全部 / 电影 / 电视节目）=====
+        moviesContainer.addView(makeStatChips());
 
         // 各媒体库：标题 + 预览容器
         java.util.ArrayList<Integer> viewAllIds = new java.util.ArrayList<>();
@@ -1564,6 +1566,7 @@ public class HomeActivity extends AppCompatActivity {
 
     private void showDetail(PlayListItem item) {
         detailBackStack.clear();          // 从首页/搜索等处进入，清空栈
+        currentSourceTitle = null;
         showDetailInternal(item);
     }
 
@@ -1573,7 +1576,8 @@ public class HomeActivity extends AppCompatActivity {
             detailBackStack.push(savedDetailItem);
             while (detailBackStack.size() > 10) detailBackStack.removeLast();
         }
-        AppLog.d("Source", "压栈返回：栈深=" + detailBackStack.size());
+        currentSourceTitle = sourceItem != null ? stripSourceName(sourceItem.title) : null;
+        AppLog.d("Source", "压栈返回：栈深=" + detailBackStack.size() + " 线路=" + currentSourceTitle);
         showDetailInternal(sourceItem);
     }
 
@@ -1818,6 +1822,15 @@ public class HomeActivity extends AppCompatActivity {
         content.addView(hsv, 1);
     }
 
+    /** 取「源名｜剧名」竖线前的源名 */
+    private String stripSourceName(String title) {
+        if (title == null || title.trim().isEmpty()) return null;
+        String t = title.trim();
+        int cut = t.indexOf('｜');
+        if (cut < 0) cut = t.indexOf('|');
+        return cut > 0 ? t.substring(0, cut).trim() : t;
+    }
+
     /** 往指定行里填源按钮 */
     private void fillSourceRow(final LinearLayout row, final List<PlayListItem> sources) {
         int idx = 1;
@@ -1855,6 +1868,16 @@ public class HomeActivity extends AppCompatActivity {
     /** 构建详情页的核心内容（元数据、播放按钮、剧集列表） */
     private void buildDetailContent(LinearLayout content, PlayListItem item, PlayInfoResponse info,
                                      String epTitle, String series, int epNum, String pUrl) {
+        // 来源说明（从选源页进入时显示，和官方 App 一致）
+        if (currentSourceTitle != null && !currentSourceTitle.isEmpty()) {
+            TextView srcHint = new TextView(this);
+            srcHint.setText("来源：" + currentSourceTitle + "　点击按该线路直接播放，不自动竞速");
+            srcHint.setTextSize(12);
+            srcHint.setTextColor(getResources().getColor(R.color.text_hint));
+            srcHint.setPadding(dpToPx(2), 0, dpToPx(2), dpToPx(10));
+            content.addView(srcHint);
+        }
+
         // 元数据卡片
         LinearLayout metaCard = new LinearLayout(this);
         metaCard.setLayoutParams(new LinearLayout.LayoutParams(
