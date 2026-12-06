@@ -207,6 +207,8 @@ public class HomeActivity extends AppCompatActivity {
     private boolean showingEpisodeDetail = false;
     /** 当前选中的在线线路名（用于详情页来源说明） */
     private String currentSourceTitle;
+    /** 单集文件信息缓存（guid → stream 结果），避免来回进出重复请求 */
+    private final java.util.Map<String, StreamResponse> streamInfoCache = new java.util.HashMap<>();
     /** 选集页右上角「共 N ›」 */
     private TextView episodeCountView;
     // 当前季（返回时重建选集网格用）
@@ -1608,7 +1610,19 @@ public class HomeActivity extends AppCompatActivity {
         showDetailInternal(sourceItem);
     }
 
+    private long lastDetailTs = 0;
+    private String lastDetailGuid;
+
     private void showDetailInternal(PlayListItem item) {
+        // 同一页连续触发（如返回时重复调用）直接忽略，避免 5 次连发 play/info
+        long now = System.currentTimeMillis();
+        if (item != null && item.guid != null && item.guid.equals(lastDetailGuid)
+                && now - lastDetailTs < 800 && !showingOverview) {
+            AppLog.d("Detail", "跳过重复进入详情 " + item.guid);
+            return;
+        }
+        lastDetailGuid = item == null ? null : item.guid;
+        lastDetailTs = now;
         switchTab(0);
         savedBrowseList = null; savedBrowseGuid = null;
         showingOverview = false;
@@ -2738,6 +2752,11 @@ public class HomeActivity extends AppCompatActivity {
     /** 拉 play/info → stream，补全标签与文件信息 */
     private void loadEpisodeFileInfo(final PlayListItem ep, final LinearLayout chipRow,
                                      final LinearLayout fileRows) {
+        StreamResponse cachedStream = streamInfoCache.get(ep.guid);
+        if (cachedStream != null) {
+            fillEpisodeStreamInfo(cachedStream, chipRow, fileRows, ep);
+            return;
+        }
         Map<String, String> body = new HashMap<>();
         body.put("item_guid", ep.guid);
         apiManager.getApi().getPlayInfo(body).enqueue(new Callback<ApiResponse<PlayInfoResponse>>() {
@@ -2764,6 +2783,7 @@ public class HomeActivity extends AppCompatActivity {
                     @Override public void onResponse(Call<ApiResponse<StreamResponse>> call,
                                                      Response<ApiResponse<StreamResponse>> response) {
                         if (!response.isSuccessful() || response.body() == null || response.body().data == null) return;
+                        streamInfoCache.put(ep.guid, response.body().data);
                         fillEpisodeStreamInfo(response.body().data, chipRow, fileRows, ep);
                     }
                     @Override public void onFailure(Call<ApiResponse<StreamResponse>> call, Throwable t) {

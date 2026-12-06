@@ -789,6 +789,11 @@ public class PlayerActivity extends AppCompatActivity {
             CloudStreamManager.PlaybackConfig cfg = cloudStreamManager.getPlaybackConfig(baseUrl, mediaGuid);
             OkHttpExoDataSource.setChunkedMode(cfg.chunkedModeSize);
             useHls = cfg.hls;
+            // 外部直链（夸克/网盘等 CDN）不是 HLS：误判会先撞一次 #EXTM3U 错误再回退，白等半秒
+            if (cfg.url != null && baseUrl != null && !cfg.url.startsWith(baseUrl)
+                    && !cfg.url.toLowerCase().contains(".m3u8")) {
+                useHls = false;
+            }
             savedPlaybackUrl = cfg.url;
             AppLog.e(TAG, "起播 URL=" + cfg.url + " hls=" + useHls + " baseUrl=" + baseUrl + " mediaGuid=" + mediaGuid);
             // 诊断期提示起播地址
