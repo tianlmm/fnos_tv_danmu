@@ -1,14 +1,14 @@
 {
-  "versionCode": 91,
-  "versionName": "2.0.1",
-  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.1/FNTV_2.0.1.apk",
-  "changelog": "1.修复首页分类统计胶囊全是 0（首页也去拉 /mediadb/sum，计数到达后即时刷新）\n2.修复详情页海报加载失败时留下大面积灰块（无图或失败整块隐藏，横竖屏都处理）\n3.详情/选集/单集详情页隐藏底部「首页/媒体库/我」导航，层级更像下钻页",
+  "versionCode": 92,
+  "versionName": "2.1.0",
+  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.1.0/FNTV_2.1.0.apk",
+  "changelog": "【按原版重做选集与单集详情】\n1.选集改为 2 列大卡：封面 + 集名 + 时长 + 已看/播放中状态，标题栏「选集　共 N ›」\n2.单集详情新增文件信息卡：文件名 / 文件位置 / 文件大小 / 时长 / 码率 / 编码与分辨率（来自 /stream）\n3.单集详情新增标签行：1080p / SDR 或 HDR / 立体声或 5.1 / 无字幕或 N 条字幕\n4.单集详情新增进度条与剩余时间，按钮改为「继续播放 / 播放」\n5.标题改用真实集名（如「第 1 期上」），不再统一显示「第 N 集」",
   "forceUpdate": false,
   "apkUrls": [
-    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.1/FNTV_2.0.1.apk",
-    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.1/FNTV_2.0.1.apk",
-    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.1/FNTV_2.0.1.apk",
-    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.1/FNTV_2.0.1.apk"
+    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.1.0/FNTV_2.1.0.apk",
+    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.1.0/FNTV_2.1.0.apk",
+    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.1.0/FNTV_2.1.0.apk",
+    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.1.0/FNTV_2.1.0.apk"
   ],
-  "sha256": "399f6104957bfdf7bbaf6a284f20745bbc94feda3b51b67fc7481b082d9a2c8b"
+  "sha256": "3ae4a087b0aaf8f41ca274f5e9e87f3edea0c78d23944b23c4092597d4e04dd6"
 }

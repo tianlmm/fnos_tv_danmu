@@ -207,6 +207,8 @@ public class HomeActivity extends AppCompatActivity {
     private boolean showingEpisodeDetail = false;
     /** 当前选中的在线线路名（用于详情页来源说明） */
     private String currentSourceTitle;
+    /** 选集页右上角「共 N ›」 */
+    private TextView episodeCountView;
     // 当前季（返回时重建选集网格用）
     private String curSeasonGuid;
     private int curSeasonNum = 1;
@@ -2338,16 +2340,27 @@ public class HomeActivity extends AppCompatActivity {
             loadEpisodesForSeason(seasonGuid, seasonNumber, original);
         };
 
+        LinearLayout headerRow = new LinearLayout(this);
+        headerRow.setOrientation(LinearLayout.HORIZONTAL);
+        headerRow.setGravity(Gravity.CENTER_VERTICAL);
+        headerRow.setPadding(dpToPx(4), dpToPx(14), dpToPx(4), dpToPx(8));
+
         TextView h = new TextView(this);
-        h.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 78));
-        h.setGravity(Gravity.CENTER);
-        h.setText("第 " + seasonNumber + " 季");
+        h.setText("选集");
         h.setTextColor(getResources().getColor(R.color.text_primary));
-        h.setTextSize(21);
+        h.setTextSize(18);
         h.setTypeface(Typeface.DEFAULT_BOLD);
-        page.addView(h);
-        page.addView(makeSpacer(8));
+        h.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        headerRow.addView(h);
+
+        episodeCountView = new TextView(this);
+        episodeCountView.setText("");
+        episodeCountView.setTextSize(12);
+        episodeCountView.setTextColor(getResources().getColor(R.color.text_hint));
+        headerRow.addView(episodeCountView);
+
+        page.addView(headerRow);
 
         final String folderGuid = original != null ? original.guid : null;
         List<PlayListItem> cached = episodesCache.get(seasonGuid);
@@ -2444,14 +2457,19 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
-    /** 选集网格：每格一个数字，三态（未播 / 已播 / 当前），每批 30 个 */
+    /** 选集列表：2 列大卡（封面 + 集名 + 时长），每批 30 个 */
     private void renderEpisodeBatch(final LinearLayout page, final List<PlayListItem> eps,
                                     final int from, final PlayListItem original) {
+        if (from == 0 && episodeCountView != null) {
+            episodeCountView.setText("共 " + eps.size() + "  ›");
+        }
         int to = Math.min(from + 30, eps.size());
-        int cols = isTvDevice() ? 8 : 5;
-        int gap = dpToPx(8);
+        boolean land = getResources().getConfiguration().orientation
+                == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        int cols = land ? 4 : 2;
+        int gap = dpToPx(10);
         int avail = getResources().getDisplayMetrics().widthPixels - dpToPx(36);
-        int cellW = Math.max(dpToPx(44), (avail - gap * (cols - 1)) / cols);
+        int cellW = Math.max(dpToPx(120), (avail - gap * (cols - 1)) / cols);
 
         int idx = from;
         while (idx < to) {
@@ -2459,9 +2477,8 @@ public class HomeActivity extends AppCompatActivity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setPadding(0, 0, 0, gap);
             for (int c = 0; c < cols && idx < to; c++, idx++) {
-                PlayListItem ep = eps.get(idx);
-                View cell = makeEpisodeCell(ep, original, cellW);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cellW, dpToPx(56));
+                View cell = makeEpisodeCard(eps.get(idx), original, cellW);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cellW, dpToPx(92));
                 if (c < cols - 1) lp.rightMargin = gap;
                 cell.setLayoutParams(lp);
                 row.addView(cell);
@@ -2484,6 +2501,69 @@ public class HomeActivity extends AppCompatActivity {
             page.addView(makeSpacer(4));
             page.addView(more);
         }
+    }
+
+    /** 一集一张卡：左封面、右集名与时长；当前集高亮描边 */
+    private View makeEpisodeCard(final PlayListItem ep, final PlayListItem original, int cellW) {
+        boolean isCurrent = original != null && ep.guid != null && ep.guid.equals(original.guid);
+        boolean played = ep.ts > 0 || ep.watched == 1;
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setBackgroundResource(R.drawable.bg_media_card);
+        card.setPadding(dpToPx(8), dpToPx(8), dpToPx(8), dpToPx(8));
+        card.setFocusable(true);
+        card.setClickable(true);
+        card.setOnClickListener(v -> showEpisodeDetail(ep, original));
+
+        RoundedImageView cover = new RoundedImageView(this);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dpToPx(52), dpToPx(72));
+        cover.setLayoutParams(clp);
+        cover.setCornerRadius(6);
+        cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        cover.setBackgroundColor(getResources().getColor(R.color.bg_input));
+        String poster = ep.poster;
+        if (poster != null && !poster.isEmpty()) {
+            final String pu = makePosterUrl(poster);
+            if (pu != null) {
+                cover.setTag(pu);
+                new Handler(Looper.getMainLooper()).post(
+                        () -> SimpleImageLoader.load(pu, cover, apiManager.getClient()));
+            }
+        }
+        card.addView(cover);
+
+        LinearLayout texts = new LinearLayout(this);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.MATCH_PARENT, 1);
+        tlp.leftMargin = dpToPx(8);
+        texts.setLayoutParams(tlp);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView name = new TextView(this);
+        String label = ep.title != null ? ep.title.trim() : "";
+        if (label.isEmpty()) label = "第 " + ep.episodeNumber + " 集";
+        name.setText(label);
+        name.setTextSize(13);
+        name.setMaxLines(2);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        name.setTextColor(getResources().getColor(
+                isCurrent ? R.color.colorAccent : R.color.text_primary));
+        texts.addView(name);
+
+        TextView meta = new TextView(this);
+        String dur = formatDuration(ep.duration);
+        String state = isCurrent ? "播放中" : played ? "已看" : "";
+        meta.setText(ep.duration > 0 ? dur + (state.isEmpty() ? "" : " · " + state) : state);
+        meta.setTextSize(11);
+        meta.setTextColor(getResources().getColor(
+                played ? R.color.played : R.color.text_hint));
+        meta.setPadding(0, dpToPx(3), 0, 0);
+        texts.addView(meta);
+
+        card.addView(texts);
+        return card;
     }
 
     /** 一个集按钮：上方集号，下方文件名；当前集蓝底白字，已播灰字，未播浅底 */
@@ -2537,16 +2617,15 @@ public class HomeActivity extends AppCompatActivity {
         return cell;
     }
 
-    /** 单集详情：集号 / 文件名 / 时长 / 进度 / 简介，主按钮起播 */
+    /** 单集详情：真实集名 / 标签 / 进度条 / 继续播放 / 简介 / 文件信息 */
     private void showEpisodeDetail(final PlayListItem ep, final PlayListItem original) {
         showingEpisodeDetail = true;
         showingEpisodes = false;
         detachOverview();
         moviesContainer.removeAllViews();
 
-        final String title = ep.episodeNumber > 0
-                ? "第 " + ep.episodeNumber + " 集"
-                : (ep.title != null && !ep.title.isEmpty() ? ep.title : "单集");
+        String rawTitle = ep.title != null ? ep.title.trim() : "";
+        final String title = rawTitle.isEmpty() ? ("第 " + ep.episodeNumber + " 集") : rawTitle;
         showDetailChrome(title, false);
 
         LinearLayout page = new LinearLayout(this);
@@ -2555,42 +2634,60 @@ public class HomeActivity extends AppCompatActivity {
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dpToPx(16), dpToPx(8), dpToPx(16), dpToPx(24));
 
-        // 标题
-        TextView bigTitle = new TextView(this);
-        bigTitle.setText(title);
-        bigTitle.setTextColor(getResources().getColor(R.color.text_primary));
-        bigTitle.setTextSize(20);
-        bigTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        page.addView(bigTitle);
+        // 剧名 · 第N季 · 第M集
+        TextView sub = new TextView(this);
+        StringBuilder sb = new StringBuilder();
+        if (ep.tvTitle != null && !ep.tvTitle.trim().isEmpty()) sb.append(ep.tvTitle.trim());
+        if (ep.seasonNumber > 0) sb.append(sb.length() > 0 ? " · " : "").append("第 ").append(ep.seasonNumber).append(" 季");
+        if (ep.episodeNumber > 0) sb.append(sb.length() > 0 ? " · " : "").append("第 ").append(ep.episodeNumber).append(" 集");
+        sub.setText(sb.toString());
+        sub.setTextColor(getResources().getColor(R.color.text_secondary));
+        sub.setTextSize(13);
+        sub.setPadding(0, dpToPx(6), 0, dpToPx(10));
+        page.addView(sub);
 
-        TextView subTitle = new TextView(this);
-        String tvName = ep.tvTitle != null && !ep.tvTitle.isEmpty() ? ep.tvTitle : "";
-        subTitle.setText(tvName.isEmpty() ? "" : tvName);
-        subTitle.setTextColor(getResources().getColor(R.color.text_secondary));
-        subTitle.setTextSize(13);
-        subTitle.setPadding(0, dpToPx(4), 0, dpToPx(12));
-        page.addView(subTitle);
+        // 标签行（stream 返回后填充：清晰度 / 动态范围 / 声道 / 字幕）
+        final LinearLayout chipRow = new LinearLayout(this);
+        chipRow.setOrientation(LinearLayout.HORIZONTAL);
+        chipRow.setPadding(0, 0, 0, dpToPx(12));
+        page.addView(chipRow);
 
-        // 信息卡
-        LinearLayout infoCard = new LinearLayout(this);
-        infoCard.setOrientation(LinearLayout.VERTICAL);
-        infoCard.setBackgroundResource(R.drawable.bg_card);
-        infoCard.setPadding(dpToPx(16), dpToPx(14), dpToPx(16), dpToPx(14));
+        // 进度条 + 剩余时间
+        if (ep.duration > 0) {
+            android.widget.ProgressBar pb = new android.widget.ProgressBar(this, null,
+                    android.R.attr.progressBarStyleHorizontal);
+            pb.setMax(100);
+            pb.setProgress(ep.duration > 0 ? (int) Math.min(100, ep.ts * 100 / ep.duration) : 0);
+            pb.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dpToPx(4)));
+            page.addView(pb);
+            TextView remain = new TextView(this);
+            long left = Math.max(0, ep.duration - ep.ts);
+            remain.setText(ep.ts > 0 ? "剩余 " + formatDuration(left) : "共 " + formatDuration(ep.duration));
+            remain.setTextSize(12);
+            remain.setTextColor(getResources().getColor(R.color.text_hint));
+            remain.setPadding(0, dpToPx(6), 0, dpToPx(12));
+            page.addView(remain);
+        }
 
-        addInfoRow(infoCard, "文件名",
-                ep.title != null && !ep.title.isEmpty() ? ep.title : "（未提供）");
-        long dur = ep.duration;
-        addInfoRow(infoCard, "时长", dur > 0 ? formatDuration(dur) : "未知");
-        addInfoRow(infoCard, "进度", ep.ts > 0 && dur > 0
-                ? formatDuration(ep.ts) + " / " + formatDuration(dur) + "（" + (ep.ts * 100 / dur) + "%）"
-                : (ep.ts > 0 ? formatDuration(ep.ts) : "未播放"));
-        if (ep.airDate != null && !ep.airDate.isEmpty()) addInfoRow(infoCard, "播出", ep.airDate);
-        page.addView(infoCard);
-        page.addView(makeSpacer(12));
+        // 继续播放
+        Button play = new Button(this);
+        play.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dpToPx(48)));
+        play.setBackgroundResource(R.drawable.bg_btn_primary);
+        play.setText(ep.ts > 0 ? "继续播放" : "播放");
+        play.setTextColor(getResources().getColor(R.color.text_white));
+        play.setTextSize(16);
+        play.setAllCaps(false);
+        play.setOnClickListener(v -> launchPlayer(
+                ep.guid, ep.title, ep.tvTitle != null ? ep.tvTitle : "",
+                ep.episodeNumber, ep.poster, ep.getCategoryLabel(),
+                ep.ts, ep.duration, ep.parentGuid));
+        page.addView(play);
+        page.addView(makeSpacer(14));
 
         // 简介
-        String ov = ep.overview;
-        if (ov != null && !ov.isEmpty()) {
+        if (ep.overview != null && !ep.overview.isEmpty()) {
             LinearLayout ovCard = new LinearLayout(this);
             ovCard.setOrientation(LinearLayout.VERTICAL);
             ovCard.setBackgroundResource(R.drawable.bg_card);
@@ -2602,7 +2699,7 @@ public class HomeActivity extends AppCompatActivity {
             ovLabel.setTextColor(getResources().getColor(R.color.text_primary));
             ovCard.addView(ovLabel);
             TextView ovText = new TextView(this);
-            ovText.setText(ov);
+            ovText.setText(ep.overview);
             ovText.setTextSize(14);
             ovText.setTextColor(getResources().getColor(R.color.text_secondary));
             ovText.setLineSpacing(6, 1);
@@ -2612,25 +2709,144 @@ public class HomeActivity extends AppCompatActivity {
             page.addView(makeSpacer(12));
         }
 
-        // 播放按钮
-        Button play = new Button(this);
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dpToPx(48));
-        plp.topMargin = dpToPx(8);
-        play.setLayoutParams(plp);
-        play.setBackgroundResource(R.drawable.bg_btn_primary);
-        play.setText(ep.ts > 0 ? "▶ 继续播放（" + formatDuration(ep.ts) + "）" : "▶ 播放");
-        play.setTextColor(getResources().getColor(R.color.text_white));
-        play.setTextSize(16);
-        play.setAllCaps(false);
-        play.setOnClickListener(v -> launchPlayer(
-                ep.guid, ep.title, ep.tvTitle != null ? ep.tvTitle : "",
-                ep.episodeNumber, ep.poster, ep.getCategoryLabel(),
-                ep.ts, ep.duration, ep.parentGuid));
-        page.addView(play);
+        // 文件信息卡
+        LinearLayout fileCard = new LinearLayout(this);
+        fileCard.setOrientation(LinearLayout.VERTICAL);
+        fileCard.setBackgroundResource(R.drawable.bg_card);
+        fileCard.setPadding(dpToPx(16), dpToPx(14), dpToPx(16), dpToPx(14));
+        TextView fileLabel = new TextView(this);
+        fileLabel.setText("文件信息");
+        fileLabel.setTextSize(14);
+        fileLabel.setTypeface(Typeface.DEFAULT_BOLD);
+        fileLabel.setTextColor(getResources().getColor(R.color.text_primary));
+        fileCard.addView(fileLabel);
+        final LinearLayout fileRows = new LinearLayout(this);
+        fileRows.setOrientation(LinearLayout.VERTICAL);
+        fileCard.addView(fileRows);
+        addInfoRow(fileRows, "文件名", ep.title != null && !ep.title.isEmpty() ? ep.title : "（未提供）");
+        addInfoRow(fileRows, "时长", ep.duration > 0 ? formatDuration(ep.duration) : "未知");
+        addInfoRow(fileRows, "文件位置", "读取中…");
+        addInfoRow(fileRows, "文件大小", "读取中…");
+        page.addView(fileCard);
 
         moviesContainer.addView(page);
         AppLog.d("EpisodeDetail", "单集详情 " + ep.guid + " title=" + ep.title);
+
+        loadEpisodeFileInfo(ep, chipRow, fileRows);
+    }
+
+    /** 拉 play/info → stream，补全标签与文件信息 */
+    private void loadEpisodeFileInfo(final PlayListItem ep, final LinearLayout chipRow,
+                                     final LinearLayout fileRows) {
+        Map<String, String> body = new HashMap<>();
+        body.put("item_guid", ep.guid);
+        apiManager.getApi().getPlayInfo(body).enqueue(new Callback<ApiResponse<PlayInfoResponse>>() {
+            @Override public void onResponse(Call<ApiResponse<PlayInfoResponse>> call,
+                                             Response<ApiResponse<PlayInfoResponse>> response) {
+                if (!response.isSuccessful() || response.body() == null || response.body().data == null) return;
+                PlayInfoResponse info = response.body().data;
+                String mediaGuid = info.mediaGuid;
+                if (mediaGuid == null || mediaGuid.isEmpty()) {
+                    fileRows.removeAllViews();
+                    addInfoRow(fileRows, "文件名", ep.title != null ? ep.title : "（未提供）");
+                    addInfoRow(fileRows, "文件大小", "该条目无媒体文件信息");
+                    return;
+                }
+                Map<String, Object> sb = new HashMap<>();
+                Map<String, Object> header = new HashMap<>();
+                header.put("User-Agent", new String[]{"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"});
+                sb.put("header", header);
+                sb.put("media_guid", mediaGuid);
+                sb.put("level", 1);
+                sb.put("ip", md5Hex(prefs.getString("user", "video")));
+                sb.put("nonce", String.valueOf(100000 + (int) (Math.random() * 900000)));
+                apiManager.getApi().getStream(sb).enqueue(new Callback<ApiResponse<StreamResponse>>() {
+                    @Override public void onResponse(Call<ApiResponse<StreamResponse>> call,
+                                                     Response<ApiResponse<StreamResponse>> response) {
+                        if (!response.isSuccessful() || response.body() == null || response.body().data == null) return;
+                        fillEpisodeStreamInfo(response.body().data, chipRow, fileRows, ep);
+                    }
+                    @Override public void onFailure(Call<ApiResponse<StreamResponse>> call, Throwable t) {
+                        AppLog.e("EpisodeDetail", "stream 失败: " + t.getMessage());
+                    }
+                });
+            }
+            @Override public void onFailure(Call<ApiResponse<PlayInfoResponse>> call, Throwable t) {
+                AppLog.e("EpisodeDetail", "play/info 失败: " + t.getMessage());
+            }
+        });
+    }
+
+    private void fillEpisodeStreamInfo(StreamResponse st, LinearLayout chipRow,
+                                       LinearLayout fileRows, PlayListItem ep) {
+        // 标签
+        chipRow.removeAllViews();
+        if (st.videoStream != null) {
+            if (st.videoStream.height > 0) addChip(chipRow, st.videoStream.height >= 2160 ? "4K"
+                    : st.videoStream.height >= 1080 ? "1080p" : st.videoStream.height + "p");
+            String ct = st.videoStream.colorTransfer == null ? "" : st.videoStream.colorTransfer.toLowerCase();
+            addChip(chipRow, ct.contains("smpte2084") || ct.contains("arib") || ct.contains("hlg")
+                    ? "HDR" : "SDR");
+        }
+        if (st.audioStreams != null && !st.audioStreams.isEmpty()) {
+            StreamResponse.AudioStreamInfo a = st.audioStreams.get(0);
+            if (a.channels >= 8) addChip(chipRow, "7.1");
+            else if (a.channels >= 6) addChip(chipRow, "5.1");
+            else if (a.channels >= 2) addChip(chipRow, "立体声");
+        }
+        addChip(chipRow, st.subtitleStreams == null || st.subtitleStreams.isEmpty()
+                ? "无字幕" : st.subtitleStreams.size() + " 条字幕");
+
+        // 文件信息
+        fileRows.removeAllViews();
+        StreamResponse.FileStreamInfo f = st.fileStream;
+        String name = f != null && f.fileName != null && !f.fileName.isEmpty()
+                ? f.fileName : (ep.title != null ? ep.title : "（未提供）");
+        addInfoRow(fileRows, "文件名", name);
+        addInfoRow(fileRows, "文件位置", f != null && f.path != null && !f.path.isEmpty()
+                ? f.path : "（外部源，无本地路径）");
+        addInfoRow(fileRows, "文件大小", f != null && f.size > 0 ? formatSize(f.size) : "未知");
+        long dur = f != null && f.duration > 0 ? f.duration : ep.duration;
+        addInfoRow(fileRows, "时长", dur > 0 ? formatDuration(dur) : "未知");
+        if (st.videoStream != null && st.videoStream.bps > 0) {
+            addInfoRow(fileRows, "码率", (st.videoStream.bps / 1000) + " kbps");
+        }
+        if (st.videoStream != null && st.videoStream.codecName != null) {
+            addInfoRow(fileRows, "编码", st.videoStream.codecName.toUpperCase()
+                    + (st.videoStream.width > 0 ? "  " + st.videoStream.width + "×" + st.videoStream.height : ""));
+        }
+    }
+
+    private void addChip(LinearLayout row, String text) {
+        TextView chip = new TextView(this);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dpToPx(26));
+        lp.rightMargin = dpToPx(6);
+        chip.setLayoutParams(lp);
+        chip.setText(text);
+        chip.setTextSize(11);
+        chip.setGravity(Gravity.CENTER);
+        chip.setPadding(dpToPx(10), 0, dpToPx(10), 0);
+        chip.setBackgroundResource(R.drawable.bg_chip);
+        chip.setTextColor(getResources().getColor(R.color.text_secondary));
+        row.addView(chip);
+    }
+
+    private String formatSize(long bytes) {
+        if (bytes <= 0) return "未知";
+        double gb = bytes / 1024.0 / 1024 / 1024;
+        if (gb >= 1) return String.format("%.2f GB", gb);
+        return String.format("%.0f MB", bytes / 1024.0 / 1024);
+    }
+
+    private String md5Hex(String s) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("MD5");
+            byte[] d = md.digest(s.getBytes("UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : d) sb.append(String.format("%02x", b & 0xff));
+            return sb.toString();
+        } catch (Exception e) { return ""; }
     }
 
     /** 单集详情里的一行「标签 + 值」 */
