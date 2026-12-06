@@ -1,14 +1,14 @@
 {
-  "versionCode": 90,
-  "versionName": "2.0.0",
-  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.0/FNTV_2.0.0.apk",
-  "changelog": "【重要：系统要求变更】\n1.最低系统提高到 Android 7.0（API 24），不再支持 Android 4.4–6.x\n2.原因：4.4 默认不启用 TLS 1.2 导致 HTTPS 连不上、系统 WebView 过旧、缺少 H.265 硬解\n3.Android 7 起 TLS 1.2 默认启用、WebView 内核较新、硬解支持完善，联网与播放更稳定",
+  "versionCode": 91,
+  "versionName": "2.0.1",
+  "apkUrl": "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.1/FNTV_2.0.1.apk",
+  "changelog": "1.修复首页分类统计胶囊全是 0（首页也去拉 /mediadb/sum，计数到达后即时刷新）\n2.修复详情页海报加载失败时留下大面积灰块（无图或失败整块隐藏，横竖屏都处理）\n3.详情/选集/单集详情页隐藏底部「首页/媒体库/我」导航，层级更像下钻页",
   "forceUpdate": false,
   "apkUrls": [
-    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.0/FNTV_2.0.0.apk",
-    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.0/FNTV_2.0.0.apk",
-    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.0/FNTV_2.0.0.apk",
-    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.0/FNTV_2.0.0.apk"
+    "https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.1/FNTV_2.0.1.apk",
+    "https://ghfast.top/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.1/FNTV_2.0.1.apk",
+    "https://gh-proxy.com/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.1/FNTV_2.0.1.apk",
+    "https://ghproxy.net/https://github.com/tianlmm/fnos_tv_danmu/releases/download/v2.0.1/FNTV_2.0.1.apk"
   ],
-  "sha256": "71eba16706e52f7833b46f96a2d94efe0361f7b56f11058bc6e9c723639e393b"
+  "sha256": "399f6104957bfdf7bbaf6a284f20745bbc94feda3b51b67fc7481b082d9a2c8b"
 }

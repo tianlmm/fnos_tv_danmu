@@ -34,14 +34,19 @@ public class SimpleImageLoader {
 
     /** 加载图片（使用 OkHttpClient，自动携带认证头） */
     public static void load(String url, ImageView view, OkHttpClient client) {
+        load(url, view, client, null);
+    }
+
+    /** 加载图片；失败（无 URL / 曾失败 / 解码失败）时回调 onFail */
+    public static void load(String url, ImageView view, OkHttpClient client, Runnable onFail) {
         if (url == null || url.isEmpty()) {
             view.setImageBitmap(null);
-            view.setBackgroundColor(0xFF333333);
+            if (onFail != null) onFail.run();
             return;
         }
 
         if (failed.contains(url)) {
-            view.setBackgroundColor(0xFF333333);
+            if (onFail != null) onFail.run();
             return;
         }
 

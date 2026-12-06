@@ -56,6 +56,7 @@ public class HomeActivity extends AppCompatActivity {
         }
         if (homeTopBar != null) homeTopBar.setVisibility(View.GONE);
         if (libTabScroll != null) libTabScroll.setVisibility(View.GONE);
+        if (tabBar != null) tabBar.setVisibility(View.GONE);   // 下钻页不显示底部导航
         if (detailBottomBar != null) {
             detailBottomBar.setVisibility(bottomPlay ? View.VISIBLE : View.GONE);
         }
@@ -69,6 +70,7 @@ public class HomeActivity extends AppCompatActivity {
         if (detailSourceScroll != null) detailSourceScroll.setVisibility(View.GONE);
         if (homeTopBar != null) homeTopBar.setVisibility(View.VISIBLE);
         if (libTabScroll != null) libTabScroll.setVisibility(View.VISIBLE);
+        if (tabBar != null) tabBar.setVisibility(View.VISIBLE);
     }
 
     /** 顶栏返回按钮与返回键共用同一套层级逻辑 */
@@ -128,6 +130,25 @@ public class HomeActivity extends AppCompatActivity {
         return wrap;
     }
 
+    private final java.util.List<TextView> statChips = new java.util.ArrayList<>();
+
+    /** 计数到达后刷新统计胶囊文字 */
+    private void refreshStatChips() {
+        if (statChips.size() != 3) return;
+        int total = 0, movieCnt = 0, tvCnt = 0;
+        for (MediaDbItem lib : mediaLibraries) {
+            Integer c = libCounts.get(lib.guid);
+            int n = c == null ? 0 : c;
+            total += n;
+            String t = lib.title == null ? "" : lib.title;
+            if (t.contains("电影") || t.contains("strm")) movieCnt += n;
+            else if (t.contains("剧") || t.contains("电视") || t.contains("动漫")) tvCnt += n;
+        }
+        statChips.get(0).setText("全部  " + total);
+        statChips.get(1).setText("电影  " + movieCnt);
+        statChips.get(2).setText("电视节目  " + tvCnt);
+    }
+
     /** 分类统计胶囊：全部 / 电影 / 电视节目 */
     private View makeStatChips() {
         int total = 0, movieCnt = 0, tvCnt = 0;
@@ -159,6 +180,7 @@ public class HomeActivity extends AppCompatActivity {
             lp.rightMargin = dpToPx(8);
             chip.setLayoutParams(lp);
             chip.setText(chips[i][0] + "  " + chips[i][1]);
+            statChips.add(chip);
             chip.setTextSize(13);
             chip.setGravity(Gravity.CENTER);
             chip.setPadding(dpToPx(14), 0, dpToPx(14), 0);
@@ -196,6 +218,7 @@ public class HomeActivity extends AppCompatActivity {
     private ScrollView homeScroll;
     private TextView tvHomeClock, tvHomeTitle;
     private View homeTopBar;
+    private View tabBar;
     // 详情页固定栏
     private View detailTopBar, detailBottomBar, detailSourceScroll;
     private android.widget.LinearLayout detailSourceRow;
@@ -313,6 +336,7 @@ public class HomeActivity extends AppCompatActivity {
         libTabRow = findViewById(R.id.libTabRow);
         libTabScroll = findViewById(R.id.libTabScroll);
         homeTopBar = findViewById(R.id.homeTopBar);
+        tabBar = findViewById(R.id.tabBar);
         homeScroll = findViewById(R.id.homeScroll);
         tvHomeClock = findViewById(R.id.tvHomeClock);
         tvHomeTitle = findViewById(R.id.tvHomeTitle);
@@ -461,6 +485,7 @@ public class HomeActivity extends AppCompatActivity {
                     }
                     Log.d("Overview", "loaded " + mediaLibraries.size() + " libraries");
                     showOverview();
+                    loadLibCounts(mediaLibraries);   // 首页统计胶囊需要条目数
                     loadAllPreviews();
                     loadContinueWatching();
                     loadLiveChannels();
@@ -1663,8 +1688,9 @@ public class HomeActivity extends AppCompatActivity {
             posterL.setCornerRadius(10);
             if (posterLand != null) {
                 posterL.setTag(posterLand);
-                new Handler(Looper.getMainLooper()).post(() ->
-                        SimpleImageLoader.load(posterLand, posterL, apiManager.getClient()));
+                new Handler(Looper.getMainLooper()).post(() -> SimpleImageLoader.load(
+                        posterLand, posterL, apiManager.getClient(),
+                        () -> posterL.setVisibility(View.GONE)));
             }
             rootRow.addView(posterL);
 
@@ -1694,6 +1720,12 @@ public class HomeActivity extends AppCompatActivity {
             int pScreenH = getResources().getDisplayMetrics().heightPixels;
             // 竖屏海报：满宽但限制高度（最多 42% 屏高），避免 2:3 竖图把内容顶下去
             int pPosterH = (int) Math.min(pScreenW * 4f / 3f, pScreenH * 0.42f);
+            // 海报容器：加载失败或无图时整块隐藏，避免留下 42% 屏高的灰块
+            final LinearLayout posterBox = new LinearLayout(this);
+            posterBox.setOrientation(LinearLayout.VERTICAL);
+            posterBox.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
             RoundedImageView poster = new RoundedImageView(this);
             poster.setLayoutParams(new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, pPosterH));
@@ -1702,12 +1734,12 @@ public class HomeActivity extends AppCompatActivity {
             poster.setBackgroundColor(getResources().getColor(R.color.bg_card));
             poster.setCornerRadius(10);
             if (pUrl != null) { poster.setTag(pUrl); }
-            content.addView(poster);
-            if (pUrl != null) {
-                new Handler(Looper.getMainLooper()).post(() ->
-                        SimpleImageLoader.load(pUrl, poster, apiManager.getClient()));
-            }
-            content.addView(makeSpacer(12));
+            posterBox.addView(poster);
+            posterBox.addView(makeSpacer(12));
+            content.addView(posterBox);
+            new Handler(Looper.getMainLooper()).post(() -> SimpleImageLoader.load(
+                    pUrl, poster, apiManager.getClient(),
+                    () -> posterBox.setVisibility(View.GONE)));
 
             buildDetailContent(content, item, info, epTitle, series, epNum, pUrl);
 
@@ -3064,6 +3096,7 @@ public class HomeActivity extends AppCompatActivity {
                 libCounts.clear();
                 libCounts.putAll(response.body().data);
                 populateLibGrid(libraryContainer, libs);
+                refreshStatChips();
             }
             @Override public void onFailure(Call<ApiResponse<Map<String, Integer>>> call, Throwable t) {}
         });
